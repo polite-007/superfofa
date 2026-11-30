@@ -106,6 +106,14 @@ export function OnBeforeClose(arg1) {
   return window['go']['app']['App']['OnBeforeClose'](arg1);
 }
 
+export function OpenExportFile(arg1) {
+  return window['go']['app']['App']['OpenExportFile'](arg1);
+}
+
+export function OpenExportInFileManager(arg1) {
+  return window['go']['app']['App']['OpenExportInFileManager'](arg1);
+}
+
 export function PickAccount() {
   return window['go']['app']['App']['PickAccount']();
 }

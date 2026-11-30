@@ -5,6 +5,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { ExportFileCard } from "./export-file-card"
 import type { ExportTask } from "./types"
 
 function statusLabel(status: ExportTask["status"]) {
@@ -106,7 +107,7 @@ export function RecordItem({
         <div>当前执行：第 {task.current_item_index || 0} 项，第 {task.current_item_page || 0} 页</div>
         <div>累计导出：{task.exported_rows || 0}</div>
         <div>原因：{task.message || "-"}</div>
-        <div>文件路径：{task.output_path || "-"}</div>
+        <ExportFileCard path={task.output_path} />
         <div className="flex flex-wrap gap-2">
           {task.status === "paused" && <Button variant="outline" size="sm" onClick={() => void onContinue(task.id)}>继续</Button>}
           {task.status === "failed" && (

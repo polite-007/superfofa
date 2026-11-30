@@ -56,6 +56,10 @@ export function ListStatsHistory():Promise<Array<model.QueryHistoryItem>>;
 
 export function OnBeforeClose(arg1:context.Context):Promise<boolean>;
 
+export function OpenExportFile(arg1:string):Promise<void>;
+
+export function OpenExportInFileManager(arg1:string):Promise<void>;
+
 export function PickAccount():Promise<model.FofaAccount>;
 
 export function PickAccounts():Promise<Array<model.FofaAccount>>;

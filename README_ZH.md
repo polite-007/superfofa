@@ -13,7 +13,7 @@
 - **查询热搜**：实现获取查询热搜，显示热搜详情，快速获取
 - **主机画像**：IPv4 主机画像查询，普通 / 详情双模式，仪表盘式布局（Hero 卡 + KPI + 端口卡片）
 - **聚合统计**：基于查询结果按字段聚合，多字段并行统计、TopN 可调、占比与计数一目了然，快速洞察资产分布
-- **批量导出**：多语法 / IP / host / domain 输入、字段选择、断点续传、暂停 / 重试、XLSX 输出
+- **批量导出**：多语法 / IP / host / domain 输入、字段选择、断点续传、暂停 / 重试、XLSX 输出，导出文件支持默认程序打开与访达 / 资源管理器定位
 - **多 Key 管理**：多账号管理、顺序轮询 / 单 Key / 多 Key 随机模式、BaseURL / 代理配置、账号联网检测
 - **自动更新**：应用内检查更新，下载 / 校验 / 安装 / 重启全流程可视化
 - **跨平台**：macOS（Intel / Apple Silicon）、Windows（x64 / ARM64）、Linux（x64 / ARM64）
@@ -32,7 +32,7 @@
 | Windows（ARM64） | `superfofa-windows-arm64.zip` |
 | Linux（x64） | `superfofa-linux-amd64.tar.gz` |
 | Linux（ARM64） | `superfofa-linux-arm64.tar.gz` |
-| 源代码 | `superfofa-source-2.0.tar.gz` / `superfofa-source-2.0.zip` |
+| 源代码 | `superfofa-source-2.1.tar.gz` / `superfofa-source-2.1.zip` |
 
 **macOS**：解压后把 `superfofa.app` 拖到「应用程序」文件夹。首次打开若被 Gatekeeper 拦截，右键 → 打开 一次即可。
 

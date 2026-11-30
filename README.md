@@ -20,7 +20,7 @@ super-fofa is built with Wails v2, React, TypeScript, and shadcn/ui. It wraps th
 - **Query hot search** — browse current FOFA hot searches, inspect their details, and run them with a single click.
 - **Host profile** — IPv4 host profiles in standard and detailed modes, presented as a dashboard with key indicators and port cards.
 - **Aggregation statistics** — aggregate results by field, with configurable Top N, counts, percentages, and parallel field queries.
-- **Batch export** — export from query syntax, IP, host, or domain inputs; select fields; pause, resume, and resume from checkpoints; write XLSX files.
+- **Batch export** — export from query syntax, IP, host, or domain inputs; select fields; pause, resume, and resume from checkpoints; write XLSX files, then open them in the default application or reveal them in Finder / Explorer from the export card.
 - **Multi-key management** — manage multiple FOFA accounts, with sequential, single-key, and multi-key random modes, custom API base URL, proxy support, and account connectivity checks.
 - **Membership-aware card fields** — choose the FOFA membership tier (Personal, Professional, Business, Enterprise); unsupported fields are locked so queries do not fail on field permissions.
 - **Automatic updates** — check for updates from within the application and follow download, verification, installation, and restart progress.
