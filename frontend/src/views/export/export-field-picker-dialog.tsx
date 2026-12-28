@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import { useEffect, useState } from "react"
 import { Check } from "lucide-react"
 import {
@@ -31,6 +32,7 @@ export function ExportFieldPickerDialog({
   selectedKeys: string[]
   onApply: (keys: string[]) => void
 }) {
+  const { t } = useI18n()
   const [picked, setPicked] = useState<string[]>(selectedKeys)
 
   useEffect(() => {
@@ -66,14 +68,14 @@ export function ExportFieldPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>导出字段</DialogTitle>
+          <DialogTitle>{t("导出字段")}</DialogTitle>
           <DialogDescription>
-            勾选要导出的列，组合列会展开为对应 FOFA Fields。付费列需对应等级账号，越权时 FOFA 会报错。
+            {t("勾选要导出的列，组合列会展开为对应 FOFA Fields。付费列需对应等级账号，越权时 FOFA 会报错。")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-center gap-2 py-1">
-          <span className="text-xs font-medium text-muted-foreground">预设：</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("预设：")}</span>
           {PRESETS.map((preset) => (
             <Button
               key={preset.key}
@@ -81,8 +83,8 @@ export function ExportFieldPickerDialog({
               size="sm"
               onClick={() => applyPreset(preset.key)}
             >
-              {preset.label}
-              <span className="text-muted-foreground">· {preset.columns.length} 列</span>
+              {t(preset.label)}
+              <span className="text-muted-foreground">{t("· {n} 列", { n: preset.columns.length })}</span>
             </Button>
           ))}
         </div>
@@ -91,7 +93,7 @@ export function ExportFieldPickerDialog({
           {FIELD_GROUPS.map((group) => (
             <div key={group.title} className="flex flex-col gap-2">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {group.title}
+                {t(group.title)}
               </h4>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {group.columns.map((column) => {
@@ -102,12 +104,12 @@ export function ExportFieldPickerDialog({
                       className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted/60"
                     >
                       <Checkbox checked={checked} onCheckedChange={() => toggle(column.key)} />
-                      <span className="flex-1 truncate">{column.label}</span>
+                      <span className="flex-1 truncate">{t(column.label)}</span>
                       <Badge
                         variant="outline"
                         className={`shrink-0 border-transparent text-[10px] ${TIER_TONE[column.tier]}`}
                       >
-                        {TIER_LABEL[column.tier]}
+                        {t(TIER_LABEL[column.tier])}
                       </Badge>
                     </label>
                   )
@@ -119,17 +121,17 @@ export function ExportFieldPickerDialog({
 
         <DialogFooter className="gap-2">
           <span className="mr-auto text-xs text-muted-foreground">
-            已选 <span className="font-medium text-foreground">{picked.length}</span> 列
+            {t("已选 {n} 列", { n: picked.length })}
           </span>
           <Button variant="ghost" size="sm" onClick={resetDefault}>
-            恢复默认
+            {t("恢复默认")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
-            取消
+            {t("取消")}
           </Button>
           <Button size="sm" disabled={!canApply} onClick={handleApply}>
             <Check className="size-3.5" />
-            应用
+            {t("应用")}
           </Button>
         </DialogFooter>
       </DialogContent>

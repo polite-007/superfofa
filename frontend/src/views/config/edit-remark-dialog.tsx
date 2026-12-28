@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
+import { useI18n } from "@/i18n"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -24,6 +25,7 @@ export function EditRemarkDialog({
   setAccounts: React.Dispatch<React.SetStateAction<model.FofaAccount[]>>
 }) {
   const [remark, setRemark] = useState("")
+  const { t } = useI18n()
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -38,10 +40,10 @@ export function EditRemarkDialog({
     try {
       const updated = await updateAccount({ id: account.id, remark: remark.trim() } as model.UpdateAccountReq)
       upsertAccount(setAccounts, updated)
-      toast.success("注释已更新")
+      toast.success(t("注释已更新"))
       onOpenChange(false)
     } catch (e) {
-      toast.error("更新失败", { description: String(e) })
+      toast.error(t("更新失败"), { description: String(e) })
     } finally {
       setSubmitting(false)
     }
@@ -51,14 +53,14 @@ export function EditRemarkDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>编辑注释</DialogTitle>
+          <DialogTitle>{t("编辑注释")}</DialogTitle>
           <DialogDescription>
-            仅可修改注释，邮箱和 API Key 不可编辑。账号：{account?.email || `Key·${account?.key?.slice(0, 8)}…`}
+            {t("仅可修改注释，邮箱和 API Key 不可编辑。账号：{name}", { name: account?.email || `Key·${account?.key?.slice(0, 8)}…` })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-1.5 py-2">
-          <Label htmlFor="edit-remark">注释</Label>
+          <Label htmlFor="edit-remark">{t("注释")}</Label>
           <Textarea
             id="edit-remark"
             value={remark}
@@ -70,10 +72,10 @@ export function EditRemarkDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
-            取消
+            {t("取消")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
-            保存
+            {t("保存")}
           </Button>
         </DialogFooter>
       </DialogContent>

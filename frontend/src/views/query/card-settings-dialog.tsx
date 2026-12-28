@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { getLang, useI18n } from "@/i18n"
 import { TIER_LABEL, TIER_TONE } from "./columns"
 import { AssetCard } from "./card-view"
 import {
@@ -31,7 +32,8 @@ import {
   type CardTier,
 } from "./card-fields"
 
-const PREVIEW_ROW: Record<string, string> = {
+// 实时预览的示例数据：跟随界面语言，避免英文界面里出现中文示例
+const PREVIEW_ROW_ZH: Record<string, string> = {
   ip: "123.124.158.32",
   port: "443",
   protocol: "https",
@@ -68,6 +70,25 @@ const PREVIEW_ROW: Record<string, string> = {
   banner_hash: "e91b7c24a0f6",
 }
 
+const PREVIEW_ROW_EN: Record<string, string> = {
+  ...PREVIEW_ROW_ZH,
+  ip: "203.0.113.24",
+  host: "www.example.com",
+  title: "Example Corp - Official Site",
+  domain: "example.com",
+  link: "https://www.example.com",
+  country_name: "United States",
+  region: "California",
+  city: "Los Angeles",
+  asn: "13335",
+  org: "Cloudflare",
+  "cert.subject.cn": "*.example.com",
+  "cert.issuer.cn": "Let's Encrypt R11",
+  body: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Example Corp - Official Site</title>\n</head>\n<body>\n<div class="header">Example Corp</div>\n<div class="banner">Reliable service · Global network</div>\n</body>\n</html>',
+  product_category: "Web Server",
+  cname: "cdn.example.com",
+}
+
 export function CardSettingsDialog({
   open,
   onOpenChange,
@@ -80,12 +101,13 @@ export function CardSettingsDialog({
   onApply: (settings: CardSettings) => void
 }) {
   const [draft, setDraft] = useState<CardSettings>(() => normalizeCardSettings(settings))
+  const { t } = useI18n()
 
   useEffect(() => {
     if (open) setDraft(normalizeCardSettings(settings))
   }, [open, settings])
 
-  const previewRow = PREVIEW_ROW
+  const previewRow = getLang() === "en" ? PREVIEW_ROW_EN : PREVIEW_ROW_ZH
 
   const selectedSet = useMemo(() => new Set(draft.fields), [draft.fields])
 
@@ -100,8 +122,8 @@ export function CardSettingsDialog({
       fields: prev.fields.filter((key) => !removed.includes(key)),
     }))
     if (removed.length > 0) {
-      toast.info(`已移除超出${TIER_LABEL[tier]}权限的字段`, {
-        description: removed.map((key) => CARD_FIELD_MAP[key]?.label ?? key).join("、"),
+      toast.info(t("已移除超出{tier}权限的字段", { tier: t(TIER_LABEL[tier]) }), {
+        description: removed.map((key) => t(CARD_FIELD_MAP[key]?.label ?? key)).join(", "),
       })
     }
   }
@@ -119,7 +141,7 @@ export function CardSettingsDialog({
     }
 
     if (draft.fields.length >= MAX_CARD_FIELDS) {
-      toast.warning(`最多选择 ${MAX_CARD_FIELDS} 项卡片字段`)
+      toast.warning(t("最多选择 {n} 项卡片字段", { n: MAX_CARD_FIELDS }))
       return
     }
 
@@ -131,7 +153,7 @@ export function CardSettingsDialog({
       tier: DEFAULT_CARD_TIER,
       fields: [...DEFAULT_CARD_FIELDS],
     })
-    toast.info("已恢复默认卡片设置")
+    toast.info(t("已恢复默认卡片设置"))
   }
 
   function apply() {
@@ -143,9 +165,9 @@ export function CardSettingsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[88vh] flex-col overflow-hidden sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>卡片设置</DialogTitle>
+          <DialogTitle>{t("卡片设置")}</DialogTitle>
           <DialogDescription>
-            选择你使用的 FOFA 会员等级与卡片信息区字段。等级决定哪些字段可勾选；当前等级支持的字段带勾，超出等级的字段带锁置灰。个人版不显示站点图标占位。Header 与 Banner 按资产类型互斥展示。
+            {t("选择你使用的 FOFA 会员等级与卡片信息区字段。等级决定哪些字段可勾选；当前等级支持的字段带勾，超出等级的字段带锁置灰。个人版不显示站点图标占位。Header 与 Banner 按资产类型互斥展示。")}
           </DialogDescription>
         </DialogHeader>
 
@@ -153,10 +175,10 @@ export function CardSettingsDialog({
         <div className="rounded-lg border bg-muted/30 p-3">
           <div className="mb-2 flex items-center gap-2">
             <span className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-              我的会员等级
+              {t("我的会员等级")}
             </span>
             <span className="ml-auto text-[10px] text-muted-foreground">
-              当前可用：{CARD_TIER_AVAILABLE[draft.tier]}
+              {t("当前可用：{tier}", { tier: t(CARD_TIER_AVAILABLE[draft.tier]) })}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -173,7 +195,7 @@ export function CardSettingsDialog({
                 )}
               >
                 <span className="flex items-center gap-1 text-[11.5px] font-semibold">
-                  {option.label}
+                  {t(option.label)}
                   <Check
                     className={cn(
                       "ml-auto size-3 transition-opacity",
@@ -182,13 +204,13 @@ export function CardSettingsDialog({
                   />
                 </span>
                 <span className="mt-0.5 block text-[9px] leading-snug text-muted-foreground">
-                  {option.desc}
+                  {t(option.desc)}
                 </span>
               </button>
             ))}
           </div>
           <p className="mt-2 text-[9.5px] leading-relaxed text-muted-foreground">
-            卡片身份区（图标 / 标题 / 主机 / URL / 协议 / 状态码）固定展示，不占用信息区名额。网站资产与协议资产共用同一套字段配置，字段为空时自动隐藏。
+            {t("卡片身份区（图标 / 标题 / 主机 / URL / 协议 / 状态码）固定展示，不占用信息区名额。网站资产与协议资产共用同一套字段配置，字段为空时自动隐藏。")}
           </p>
         </div>
 
@@ -198,7 +220,7 @@ export function CardSettingsDialog({
               <div key={group} className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2">
                   <span className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {group}
+                    {t(group)}
                   </span>
                   <span className="h-px flex-1 bg-border/70" />
                 </div>
@@ -211,8 +233,8 @@ export function CardSettingsDialog({
                         key={field.key}
                         title={
                           supported
-                            ? "当前等级支持，可勾选"
-                            : `需要${TIER_LABEL[field.tier]}，升级等级后可勾选`
+                            ? t("当前等级支持，可勾选")
+                            : t("需要{tier}，升级等级后可勾选", { tier: t(TIER_LABEL[field.tier]) })
                         }
                         className={cn(
                           "flex min-h-8 min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[11.5px] transition-colors hover:bg-muted/60",
@@ -224,7 +246,7 @@ export function CardSettingsDialog({
                           disabled={!supported}
                           onCheckedChange={() => toggleField(field.key)}
                         />
-                        <span className="min-w-0 flex-1 truncate">{field.label}</span>
+                        <span className="min-w-0 flex-1 truncate">{t(field.label)}</span>
                         <Badge
                           variant="outline"
                           className={cn(
@@ -232,7 +254,7 @@ export function CardSettingsDialog({
                             TIER_TONE[field.tier],
                           )}
                         >
-                          {TIER_LABEL[field.tier]}
+                          {t(TIER_LABEL[field.tier])}
                         </Badge>
                         {supported ? (
                           <Check className="size-3 shrink-0 text-emerald-500" />
@@ -249,7 +271,7 @@ export function CardSettingsDialog({
 
           <aside className="self-start md:sticky md:top-0">
             <div className="mb-2 flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground">实时预览</span>
+              <span className="text-[10px] text-muted-foreground">{t("实时预览")}</span>
               <span className="h-px flex-1 bg-border/70" />
             </div>
             <div className="w-full">
@@ -260,8 +282,7 @@ export function CardSettingsDialog({
               />
             </div>
             <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
-              勾选当前等级支持的字段即可；超出等级的字段带锁。网站资产优先看 Header / 证书 / JARM，协议资产优先看 Banner / 产品。信息区最多{" "}
-              <b className="font-semibold text-foreground">{MAX_CARD_FIELDS}</b> 项。
+              {t("网站资产推荐显示 Header 和证书，协议资产推荐显示 Banner 和产品。最多可选 {n} 项。", { n: MAX_CARD_FIELDS })}
             </p>
           </aside>
         </div>
@@ -269,18 +290,17 @@ export function CardSettingsDialog({
 
         <DialogFooter className="gap-2">
           <span className="mr-auto text-xs text-muted-foreground">
-            已选 <span className="font-medium text-foreground">{draft.fields.length}</span> /{" "}
-            {MAX_CARD_FIELDS} 项
+            {t("已选 {n} / {max} 项", { n: draft.fields.length, max: MAX_CARD_FIELDS })}
           </span>
           <Button variant="ghost" size="sm" onClick={reset}>
-            恢复默认
+            {t("恢复默认")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
-            取消
+            {t("取消")}
           </Button>
           <Button size="sm" onClick={apply}>
             <Check className="size-3.5" />
-            应用
+            {t("应用")}
           </Button>
         </DialogFooter>
       </DialogContent>

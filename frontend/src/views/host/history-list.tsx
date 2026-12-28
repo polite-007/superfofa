@@ -2,18 +2,19 @@ import { useState } from "react"
 import { Clock, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { t, useI18n } from "@/i18n"
 import { HostHistoryItem } from "./use-host-history"
 
 function timeAgo(ts: number): string {
   const diff = Date.now() - ts
   const s = Math.floor(diff / 1000)
-  if (s < 60) return "刚刚"
+  if (s < 60) return t("刚刚")
   const m = Math.floor(s / 60)
-  if (m < 60) return `${m} 分钟前`
+  if (m < 60) return t("{n} 分钟前", { n: m })
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h} 小时前`
+  if (h < 24) return t("{n} 小时前", { n: h })
   const d = Math.floor(h / 24)
-  return `${d} 天前`
+  return t("{n} 天前", { n: d })
 }
 
 const VISIBLE_COUNT = 5
@@ -30,6 +31,7 @@ export function HostHistoryList({
   onClear: () => void
 }) {
   const [expanded, setExpanded] = useState(false)
+  const { t } = useI18n()
 
   if (history.length === 0) return null
 
@@ -42,7 +44,7 @@ export function HostHistoryList({
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Clock className="size-3.5" />
-          历史记录
+          {t("历史记录")}
         </div>
         <div className="flex items-center gap-1">
           {hasMore && (
@@ -52,12 +54,12 @@ export function HostHistoryList({
               className="h-6 px-2 text-xs text-muted-foreground"
               onClick={() => setExpanded((v) => !v)}
             >
-              {expanded ? "收起" : `更多 ${hiddenCount}`}
+              {expanded ? t("收起") : t("更多 {n}", { n: hiddenCount })}
             </Button>
           )}
           <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-muted-foreground" onClick={onClear}>
             <Trash2 className="size-3" />
-            清空
+            {t("清空")}
           </Button>
         </div>
       </div>
@@ -79,7 +81,7 @@ export function HostHistoryList({
             <button
               type="button"
               onClick={() => onRemove(h.id)}
-              title="删除"
+              title={t("删除")}
               className="shrink-0 rounded-sm text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
             >
               <X className="size-3.5" />

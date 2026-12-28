@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import { useEffect, useState } from "react"
 import { Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -46,6 +47,7 @@ export function TimeRangePicker({
   value: ExportTimeRange
   onChange: (value: ExportTimeRange) => void
 }) {
+  const { t } = useI18n()
   const mode = getMode(value)
   const monthCount = getMonthCount(value.preset) ?? MONTH_DEFAULT
   const [monthInput, setMonthInput] = useState(String(monthCount))
@@ -74,7 +76,7 @@ export function TimeRangePicker({
 
   return (
     <div className="space-y-2">
-      <Label>时间范围</Label>
+      <Label>{t("时间范围")}</Label>
       <Select
         value={mode}
         onValueChange={(next) => {
@@ -93,9 +95,9 @@ export function TimeRangePicker({
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" align="start" sideOffset={4}>
-          <SelectItem value="none">默认一年内</SelectItem>
-          <SelectItem value="months">最近 N 个月</SelectItem>
-          <SelectItem value="custom">自定义</SelectItem>
+          <SelectItem value="none">{t("默认一年内")}</SelectItem>
+          <SelectItem value="months">{t("最近 N 个月")}</SelectItem>
+          <SelectItem value="custom">{t("自定义")}</SelectItem>
         </SelectContent>
       </Select>
 
@@ -107,7 +109,7 @@ export function TimeRangePicker({
             size="icon-sm"
             onClick={() => updateMonthCount(monthCount - 1)}
             disabled={monthCount <= MONTH_MIN}
-            title="减少月份"
+            title={t("减少月份")}
           >
             <Minus className="size-3.5" />
           </Button>
@@ -131,12 +133,12 @@ export function TimeRangePicker({
             size="icon-sm"
             onClick={() => updateMonthCount(monthCount + 1)}
             disabled={monthCount >= MONTH_MAX}
-            title="增加月份"
+            title={t("增加月份")}
           >
             <Plus className="size-3.5" />
           </Button>
-          <span className="text-sm text-muted-foreground">个月</span>
-          <span className="text-xs text-muted-foreground">支持 {MONTH_MIN}-{MONTH_MAX} 个月，默认 {MONTH_DEFAULT} 个月</span>
+          <span className="text-sm text-muted-foreground">{t("个月")}</span>
+          <span className="text-xs text-muted-foreground">{t("支持 {min}-{max} 个月，默认 {n} 个月", { min: MONTH_MIN, max: MONTH_MAX, n: MONTH_DEFAULT })}</span>
         </div>
       )}
 
@@ -154,7 +156,7 @@ export function TimeRangePicker({
           />
         </div>
       )}
-      <p className="text-xs text-muted-foreground">默认导出最近一年内数据；也可选择最近 N 个月，或按日自定义范围。</p>
+      <p className="text-xs text-muted-foreground">{t("默认导出最近一年内数据；也可选择最近 N 个月，或按日自定义范围。")}</p>
     </div>
   )
 }

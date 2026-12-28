@@ -1,12 +1,52 @@
 // 版本更新日志（markdown 内容，按版本倒序）
+// markdown = 中文；markdownEn = 英文。VersionDialog 按当前语言选择。
 
 export type VersionEntry = {
   version: string
   date: string
   markdown: string
+  markdownEn: string
 }
 
 export const CHANGELOG: VersionEntry[] = [
+  {
+    version: "v2.2",
+    date: "2026-12-28",
+    markdown: `
+### 新增
+
+- 点击右上角的语言按钮即可**切换中英文界面**，应用会记住你的选择。
+- 展开查询卡片中的 **Certificate**，可查看颁发者、持有者、序列号和有效期。若接口提供证书原文，可滚动查看并一键复制。
+
+### 优化
+
+- **主机页**默认进入详情模式。顶部显示主机更新时间和查询耗时，端口表支持搜索、分类筛选和排序。点击任意行即可在右侧抽屉查看详情，用上下方向键切换端口。
+- **统计页**左侧汇总各字段的分布，选中字段后，右侧显示各项的数量和占比。
+- **查询卡片**默认隐藏 JARM 指纹，需要时可在「卡片设置」中勾选 JARM。
+
+### 修复
+
+- 修复打开站点时地址可能重复拼接协议或端口的问题。
+- 修复点击「查看正文」弹窗内容时意外打开站点的问题。
+`,
+    markdownEn: `
+### Added
+
+- Use the **language switcher** in the title bar to switch between English and Chinese. The app remembers your choice.
+- Expand **Certificate** on a result card to see the issuer, subject, serial number and validity dates. When the API returns the certificate text, you can scroll through it and copy it with one click.
+
+### Improved
+
+- **Host profiles** now open in detail mode. The header shows the last host update and query duration. Search, filter or sort the port table, then select a row to open the right-hand drawer. Use the up and down arrow keys to move between ports.
+- The **Statistics** page now shows an overview on the left. Select a field to see counts and percentages on the right.
+- **Result cards** hide JARM fingerprints by default. Enable JARM in Card settings to show them.
+
+### Fixed
+
+- Fixed duplicate schemes and ports in site links.
+- Fixed clicks inside the response body dialog accidentally opening the site.
+`,
+  },
   // 2.1 导出文件快捷打开 / 文件管理器定位
   {
     version: "v2.1",
@@ -27,6 +67,23 @@ export const CHANGELOG: VersionEntry[] = [
 ### 说明
 
 - 打开文件前会校验文件确实位于导出目录且仍然存在；文件被移动或删除时会给出提示
+`,
+    markdownEn: `
+### Added
+
+- **Quick open for export files**: file paths in export records are now export file cards; open XLSX directly with the system default app
+- **Reveal in file manager**: macOS reveals the file in Finder, Windows in Explorer, Linux opens the containing folder
+- **One-click path copy**: copy the full export path with instant icon feedback
+
+### Improved
+
+- File cards show the file name, format and directory; the home directory is abbreviated to \`~\` for a more compact look
+- Cards adapt to light/dark themes with hover feedback and loading states
+- A placeholder card appears before the file is generated, hinting "open here once the export finishes"
+
+### Notes
+
+- Before opening a file the app verifies it still exists in the export directory; a notice is shown if it was moved or deleted
 `,
   },
   // 2.0 卡片视图 / 聚合面板 / 代码开源
@@ -56,8 +113,30 @@ export const CHANGELOG: VersionEntry[] = [
 - 修复 host 本身已带端口时重复拼接出 \`ip:port:port\` 的问题
 - 修复卡片标题缺失/回退错误、卡片边框发虚、正文块重复展示等问题
 `,
-  },
+    markdownEn: `
+### Added
 
+- **Query card view**: toggle between card and list views on the Query page; cards use a single-column wide layout with title, domain, location, ASN/org, OS/server, product and update time on the left, and Header / Banner / Certificate on the right; Header / Banner show a fixed-height preview and expand for long content
+- **Left aggregation panel**: card mode adds Top 10 aggregations for protocol, domain, title, country/region and port; supports country/region drill-down, click to add a query condition, independent loading and retry
+- **Card field settings**: fields are filtered by the Personal / Professional / Business / Enterprise membership tiers, up to 12; 11 by default (including TLS version), persisted
+- **Body viewer**: for Business and above with the body field selected, a "View body" button at the bottom-left opens a dialog with the plain-text body and copy support
+- **Card jump**: clicking a non-interactive area of the card or the host jumps to the site / host profile; copy and jump buttons sit next to the host
+- **Open source**: releases now include source archives (tar.gz / zip), published with each version
+
+### Improved
+
+- Page size options are now 10 / 20 / 30 / 50, default 10
+- Larger card typography, spacing and radii; the type, protocol and status_code badges in the top-right scale up too
+- Facet panel typography matches the card info area; adjusted panel top padding and group layout
+- status_code only shows valid HTTP codes 100–599; 0/invalid values are hidden
+- Header / Banner content bottoms align with the host profile / body action row
+
+### Fixed
+
+- Fixed duplicate port concatenation (\`ip:port:port\`) when the host already included a port
+- Fixed missing/fallback card titles, blurry card borders, duplicated body blocks and other issues
+`,
+  },
   // 1.5 自动更新 / FOFA Token 配置 / 热搜与主机链接修复
   {
     version: "v1.5",
@@ -73,6 +152,18 @@ export const CHANGELOG: VersionEntry[] = [
 
 - **热搜跳转语法**：点击热搜改用 \`app="名称"\` 语法搜索，不再使用不可读的 \`fid="xxx"\`，历史记录同步保存可读语法
 - **主机链接协议**：查询结果点击主机在默认浏览器打开时默认使用 http，仅当协议字段明确为 https 时才用 https
+`,
+    markdownEn: `
+### Added
+
+- **In-app auto-update**: "Check for updates" in the title bar detects new versions automatically, with a visible download, verify, install and restart flow (progress % / downloaded size); a background silent check shows a notice when a new version is found; the close button now quits safely to avoid killing an update task
+- **FOFA Token config**: system settings add FOFA Web Token storage and status (JWT format validation, expiry parsing) for upcoming web API features
+- **Linux releases**: CI adds linux/amd64 and linux/arm64 artifacts (including a standalone updater)
+
+### Fixed
+
+- **Trending search syntax**: clicking a trending search now uses \`app="name"\` instead of the unreadable \`fid="xxx"\`; history stores the readable syntax
+- **Host link protocol**: clicking a host in the results opens http by default, and only uses https when the protocol field is explicitly https
 `,
   },
   // 1.4 字段补全 / 图标渲染 / 聚合下钻 / 导出预检回溯
@@ -96,6 +187,23 @@ export const CHANGELOG: VersionEntry[] = [
 
 - 查询结果默认每页条数由 50 调回 20
 `,
+    markdownEn: `
+### Added
+
+- **Field completion**: FOFA fields expanded to 51 across tiers (Free/Personal/Professional/Business/Enterprise), adding country code, coordinates, cert organization/serial/root domain, cert validity, header/Banner hash, product category, CNAME domain, icon, struct info and more; the field picker labels each tier
+- **Real icon rendering**: the \`icon\` field renders base64 text as a real thumbnail, auto-detecting PNG/JPEG/GIF/BMP/ICO; hover shows the raw content with copy support
+- **Country drill-down**: the \`country\` aggregation supports FOFA's region/city sub-aggregations (toolbox country→countries mapping); each card row can expand to show that country's region distribution
+
+### Improved
+
+- **Configurable export filename**: the export task name is the file name stem, with a live preview of the final name (timestamp appended to avoid overwrites)
+- **Export record precheck lookup**: expanded export records show the task input (up to 3 lines of text, source file, field list) for easy reference
+- **Email now optional**: email is no longer required when adding a FOFA account; accounts without an email fall back to \`Key·first 8 chars\` in the single-key list, account cards and delete/edit dialogs
+
+### Changed
+
+- Default results per page changed back from 50 to 20
+`,
   },
   // 1.3 新增查询热搜
   {
@@ -105,6 +213,11 @@ export const CHANGELOG: VersionEntry[] = [
 ### 新增
 
 - **查询热搜**：查询页新增热搜功能，展示FOFA热搜榜，点击热搜可以自动填充查询框并执行搜索
+`,
+    markdownEn: `
+### Added
+
+- **Trending searches**: the Query page adds a trending panel showing FOFA's hot searches; clicking one fills the query box and runs the search
 `,
   },
   {
@@ -120,6 +233,17 @@ export const CHANGELOG: VersionEntry[] = [
 
 - **结果工具条溢出**：查询结果工具条在窄窗口下「导出 / 刷新」按钮被挤出可视区，改为两行堆叠布局，自动换行不再溢出
 - **空态搜索框布局**：查询/统计空态页面在短窗口或历史记录较多时出现外层滚动条、占位文字被顶出可视区，改为「搜索区固定 + 历史区独立滚动」布局，搜索框始终可见
+`,
+    markdownEn: `
+### Added
+
+- **SQLite-persisted history**: query and stats history moved from frontend localStorage to backend SQLite (\`fofa_query_history\` table, kind separates sources), unified with host history in \`~/.superfofa/super-fofa.db\`; localStorage history storage removed
+- **Export estimate**: when jumping to export from the Query page, the precheck dialog shows the "estimated download count" (from the query result total)
+
+### Fixed
+
+- **Toolbar overflow**: in narrow windows the "Export / Refresh" buttons were pushed out of view; the toolbar now stacks in two rows and wraps instead of overflowing
+- **Empty-state search layout**: the query/stats empty state showed an outer scrollbar and pushed the placeholder out of view on short windows or with many history items; the search area is now fixed and the history area scrolls independently, keeping the search box visible
 `,
   },
   {
@@ -137,6 +261,18 @@ export const CHANGELOG: VersionEntry[] = [
 - 聚合统计、多 Key 随机等说明文案同步更新
 - README 补充聚合统计能力说明
 `,
+    markdownEn: `
+### Added
+
+- **Check for updates**: a title bar entry compares against the latest GitHub release and prompts to download the platform installer when a new version is found
+- **Random multi-key**: multi-key mode now picks randomly from the valid account pool instead of always the first, spreading the load
+- **Proportional query box**: long queries wrap and grow taller, with the width cap scaling with content; Enter to search / Shift+Enter for a new line
+
+### Improved
+
+- Updated copy for aggregations, random multi-key, etc.
+- README now documents the aggregation feature
+`,
   },
   {
     version: "v1.0",
@@ -149,6 +285,15 @@ export const CHANGELOG: VersionEntry[] = [
 - **聚合页**：字段聚合统计（骨架占位，功能待实现）
 - **导出页**：批量导出任务，支持语法/IP/host/domain 输入、字段选择、断点续传、暂停/恢复/重试
 - **配置页**：多 FOFA 账号管理、key 使用模式（顺序/单key/多key）、BaseURL/代理配置、账号联网检测
+`,
+    markdownEn: `
+### Added
+
+- **Query page**: FOFA asset search with multiple tabs, field presets, history, port/host linking and export jump
+- **Host page**: IPv4 host profile query with standard/detail modes and a dashboard layout (hero card + KPI cards + port cards)
+- **Aggregate page**: field aggregation (skeleton placeholder, coming soon)
+- **Export page**: bulk export tasks with syntax/IP/host/domain input, field selection, resumable downloads, pause/resume/retry
+- **Settings page**: multi-account FOFA management, key usage modes (round-robin/single/multi), BaseURL/proxy config and online account checks
 `,
   },
 ]

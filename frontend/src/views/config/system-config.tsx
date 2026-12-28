@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
+import { t, useI18n } from "@/i18n"
 import { Save } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -46,9 +47,9 @@ export function SystemConfig({
       const next = { ...config, base_url: baseUrl.trim(), proxy: proxy.trim() }
       const saved = await saveKeyConfig(next)
       setConfig(saved)
-      toast.success("API 地址 / 代理已保存")
+      toast.success(t("API 地址 / 代理已保存"))
     } catch (e) {
-      toast.error("保存失败", { description: String(e) })
+      toast.error(t("保存失败"), { description: String(e) })
     } finally {
       setSaving(false)
     }
@@ -65,9 +66,9 @@ export function SystemConfig({
       }
       const saved = await saveKeyConfig(next)
       setConfig(saved)
-      toast.success("使用模式已切换", { description: MODE_OPTIONS.find((o) => o.value === mode)?.label })
+      toast.success(t("使用模式已切换"), { description: t(MODE_OPTIONS.find((o) => o.value === mode)?.label ?? "") })
     } catch (e) {
-      toast.error("切换模式失败", { description: String(e) })
+      toast.error(t("切换模式失败"), { description: String(e) })
     } finally {
       setModeBusy(false)
     }
@@ -78,7 +79,7 @@ export function SystemConfig({
       const saved = await saveKeyConfig({ ...config, single_id: id })
       setConfig(saved)
     } catch (e) {
-      toast.error("设置单 key 失败", { description: String(e) })
+      toast.error(t("设置单 key 失败"), { description: String(e) })
     }
   }
 
@@ -88,12 +89,12 @@ export function SystemConfig({
         {/* 左：系统配置（API 地址 / 代理） */}
         <div className="flex flex-col gap-4">
           <div>
-            <h3 className="text-sm font-semibold">系统配置</h3>
-            <p className="text-xs text-muted-foreground">FOFA API 地址与代理</p>
+            <h3 className="text-sm font-semibold">{t("系统配置")}</h3>
+            <p className="text-xs text-muted-foreground">{t("FOFA API 地址与代理")}</p>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="cfg-baseurl">API 地址</Label>
+            <Label htmlFor="cfg-baseurl">{t("API 地址")}</Label>
             <Input
               id="cfg-baseurl"
               placeholder="https://fofa.info"
@@ -102,10 +103,10 @@ export function SystemConfig({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="cfg-proxy">代理地址</Label>
+            <Label htmlFor="cfg-proxy">{t("代理地址")}</Label>
             <Input
               id="cfg-proxy"
-              placeholder="http://127.0.0.1:7890 或 socks5://..."
+              placeholder={t("http://127.0.0.1:7890 或 socks5://...")}
               value={proxy}
               onChange={(e) => setProxy(e.target.value)}
             />
@@ -114,7 +115,7 @@ export function SystemConfig({
           <div className="flex justify-end pt-1">
             <Button size="sm" onClick={handleSaveNetwork} disabled={saving}>
               <Save className="size-4" />
-              {saving ? "保存中..." : "保存"}
+              {saving ? t("保存中...") : t("保存")}
             </Button>
           </div>
         </div>
@@ -123,8 +124,8 @@ export function SystemConfig({
         {/* 右：使用模式 */}
         <div className="flex flex-col gap-4 md:border-l md:pl-8">
           <div>
-            <h3 className="text-sm font-semibold">使用模式</h3>
-            <p className="text-xs text-muted-foreground">key 选取策略</p>
+            <h3 className="text-sm font-semibold">{t("使用模式")}</h3>
+            <p className="text-xs text-muted-foreground">{t("key 选取策略")}</p>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -135,21 +136,21 @@ export function SystemConfig({
               <SelectContent position="popper" align="start" sideOffset={4}>
                 {MODE_OPTIONS.map((o) => (
                   <SelectItem key={o.value} value={o.value}>
-                    {o.label}
+                    {t(o.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              {MODE_OPTIONS.find((o) => o.value === config.mode)?.desc}
+              {t(MODE_OPTIONS.find((o) => o.value === config.mode)?.desc ?? "")}
             </p>
           </div>
 
           {config.mode === "single" && (
             <div className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
-              <Label className="text-xs text-muted-foreground">选定固定使用的 key</Label>
+              <Label className="text-xs text-muted-foreground">{t("选定固定使用的 key")}</Label>
               {validAccounts.length === 0 ? (
-                <p className="text-xs text-muted-foreground">暂无有效账号，请先添加并检测</p>
+                <p className="text-xs text-muted-foreground">{t("暂无有效账号，请先添加并检测")}</p>
               ) : (
                 <RadioGroup
                   value={config.single_id}
@@ -173,12 +174,10 @@ export function SystemConfig({
           {config.mode === "multi" && (
             <div className="flex flex-col gap-1 rounded-lg bg-muted/40 p-3">
               <p className="text-xs text-muted-foreground">
-                多 key 随机模式将从全部{" "}
-                <span className="font-medium text-foreground">{validAccounts.length}</span>{" "}
-                个有效账号中随机选取使用，分散请求压力，无需手动选择。
+                {t("多 key 随机模式将从全部 {n} 个有效账号中随机选取使用，分散请求压力，无需手动选择。", { n: validAccounts.length })}
               </p>
               {validAccounts.length === 0 && (
-                <p className="text-xs text-amber-400">暂无有效账号，请先添加并检测。</p>
+                <p className="text-xs text-amber-400">{t("暂无有效账号，请先添加并检测。")}</p>
               )}
             </div>
           )}

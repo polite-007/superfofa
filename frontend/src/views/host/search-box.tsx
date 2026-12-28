@@ -1,5 +1,6 @@
 import { Loader2, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/i18n"
 
 const IPV4_RE = /^(\d{1,3}\.){3}\d{1,3}$/
 
@@ -29,13 +30,14 @@ export function HostSearchBox({
   autoFocus?: boolean
   rightSlot?: React.ReactNode
 }) {
+  const { t } = useI18n()
   const large = size === "lg"
   const invalid = value.trim().length > 0 && !isIPv4String(value)
 
   return (
     <div
       className={cn(
-        "group relative flex items-center rounded-xl bg-card ring-1 transition-all focus-within:ring-2 focus-within:ring-ring",
+        "group relative flex min-w-0 items-center rounded-xl bg-card ring-1 transition-all focus-within:ring-2 focus-within:ring-ring",
         invalid ? "ring-rose-500/60 focus-within:ring-rose-500" : "ring-foreground/15",
         large ? "h-12 px-4" : "h-11 px-3",
       )}
@@ -66,7 +68,7 @@ export function HostSearchBox({
           type="button"
           onClick={onSearch}
           disabled={searching}
-          title="查询"
+          title={t("查询")}
           className={cn(
             "inline-flex items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50",
             large ? "size-8" : "size-7",

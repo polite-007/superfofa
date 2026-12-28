@@ -1,3 +1,4 @@
+import { t } from "@/i18n"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { CloneExportTask, ContinueExportTask, CreateExportTask, DeleteExportTask, ListExportTasks, PrecheckExport } from "../../../wailsjs/go/app/App"
@@ -85,7 +86,7 @@ export function useExportPage() {
       const items = await ListExportTasks()
       setTasks(items as ExportTask[])
     } catch (error) {
-      toast.error("加载导出记录失败", {
+      toast.error(t("加载导出记录失败"), {
         description: error instanceof Error ? error.message : String(error),
       })
     } finally {
@@ -182,7 +183,7 @@ export function useExportPage() {
     } catch (error) {
       if (precheckRequestIdRef.current !== requestId) return
       setPrecheckDialogOpen(false)
-      toast.error("导出预检失败", {
+      toast.error(t("导出预检失败"), {
         description: error instanceof Error ? error.message : String(error),
       })
     } finally {
@@ -194,7 +195,7 @@ export function useExportPage() {
 
   const confirmCreateTask = useCallback(async () => {
     if (!precheckPreview || !precheckedDraft) {
-      toast.warning("请先完成预检")
+      toast.warning(t("请先完成预检"))
       return
     }
     setSubmitting(true)
@@ -209,13 +210,13 @@ export function useExportPage() {
         time_range: precheckedDraft.timeRange,
         normalized_items: precheckPreview.normalizedItems,
       }))
-      toast.success("导出任务已创建")
+      toast.success(t("导出任务已创建"))
       setPrecheckDialogOpen(false)
       setPrecheckPreview(null)
       await refreshTasks()
       setActiveTab(EXPORT_PAGE_TABS.records)
     } catch (error) {
-      toast.error("创建导出任务失败", {
+      toast.error(t("创建导出任务失败"), {
         description: error instanceof Error ? error.message : String(error),
       })
     } finally {

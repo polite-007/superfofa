@@ -3,28 +3,23 @@ import { toast } from "sonner"
 import { AlertCircle, Plus, RotateCw, X } from "lucide-react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Skeleton } from "@/components/ui/skeleton"
 import { QueryHost } from "../../../wailsjs/go/app/App"
+import { tBackend, useI18n } from "@/i18n"
 import { model } from "../../../wailsjs/go/models"
 import { HostSearchBox, isIPv4String } from "./search-box"
 import { HostHistoryList } from "./history-list"
 import { useHostHistory } from "./use-host-history"
-import { HostSummary } from "./host-summary"
-import { HostOverview } from "./host-overview"
-import { HostStats, normalStats, detailStats } from "./host-stats"
-import { HostPortsCards } from "./host-ports-cards"
+import { HostPortMatrix } from "./host-port-matrix"
+import { HostToolbar } from "./host-toolbar"
+import { defaultPortView, type PortView } from "./port-rows"
 
-type Tab = { id: string; title: string }
+type Tab = { id: string; seq: number } // 标题渲染时按当前语言生成
 
-let seq = 0
-function createTab(): Tab {
-  seq += 1
-  return { id: `host-tab-${seq}-${Date.now()}`, title: `主机 ${seq}` }
+// 序号按现有标签的最大值 +1（不用模块级计数器：StrictMode 下初始化会执行两次，首个标签会变成 2）
+function createTab(maxSeq = 0): Tab {
+  const seq = maxSeq + 1
+  return { id: `host-tab-${seq}-${Date.now()}`, seq }
 }
 
 const MAX_TABS = 5
@@ -36,27 +31,33 @@ type TabHostState = {
   loading: boolean
   error: string | null
   submitted: boolean
+  view: PortView
 }
 
 function initialTabState(): TabHostState {
   return {
     host: "",
-    detail: false,
+    // 默认详情模式：直接拿到端口级协议 / 产品 / 层级，普通模式只返回汇总列表
+    detail: true,
     result: null,
     loading: false,
     error: null,
     submitted: false,
+    view: defaultPortView(),
   }
 }
 
 export function HostView() {
-  const [tabs, setTabs] = useState<Tab[]>(() => [createTab()])
+  const { t: tr } = useI18n()
+  const [tabs, setTabs] = useState<Tab[]>(() => [createTab(0)])
   const [activeId, setActiveId] = useState(() => tabs[0]?.id ?? "")
   const [states, setStates] = useState<Record<string, TabHostState>>(() => ({
     [tabs[0].id]: initialTabState(),
   }))
 
-  const { history, add, remove, clear } = useHostHistory()
+  const hostHistory = useHostHistory()
+  const { history, add, remove, clear } = hostHistory
+  const active = states[activeId]
 
   const patch = useCallback((id: string, p: Partial<TabHostState>) => {
     setStates((prev) => ({ ...prev, [id]: { ...prev[id], ...p } }))
@@ -64,10 +65,10 @@ export function HostView() {
 
   function openNewTab(): Tab | null {
     if (tabs.length >= MAX_TABS) {
-      toast.warning(`最多同时存在 ${MAX_TABS} 个主机标签`)
+      toast.warning(tr("最多同时存在 {n} 个主机标签", { n: MAX_TABS }))
       return null
     }
-    const t = createTab()
+    const t = createTab(Math.max(0, ...tabs.map((x) => x.seq ?? 0)))
     setTabs((prev) => [...prev, t])
     setStates((prev) => ({ ...prev, [t.id]: initialTabState() }))
     setActiveId(t.id)
@@ -103,15 +104,15 @@ export function HostView() {
       const next = { ...cur, ...over }
       const host = next.host.trim()
       if (!host) {
-        toast.warning("请输入 IPv4 地址")
+        toast.warning(tr("请输入 IPv4 地址"))
         return
       }
       if (!isIPv4String(host)) {
-        toast.error("请输入合法的 IPv4 地址")
+        toast.error(tr("请输入合法的 IPv4 地址"))
         return
       }
       // 启动新查询：清掉旧 result，让骨架正确显示（切换普通/详情时旧数据结构不兼容）
-      patch(id, { ...over, loading: true, error: null, result: null })
+      patch(id, { ...over, loading: true, error: null, result: null, view: defaultPortView() })
       try {
         const res = await QueryHost({ host, detail: next.detail })
         patch(id, { loading: false, result: res, error: null, submitted: true })
@@ -119,32 +120,32 @@ export function HostView() {
         const msg = e instanceof Error ? e.message : String(e)
         patch(id, { loading: false, error: msg })
         if (msg.includes("没有可用的 FOFA 账号")) {
-          toast.error("没有可用的 FOFA 账号", {
-            description: "已跳转到配置页，请添加并检测账号",
+          toast.error(tr("没有可用的 FOFA 账号"), {
+            description: tr("已跳转到配置页，请添加并检测账号"),
           })
           window.dispatchEvent(new CustomEvent("superfofa:open-config"))
         } else {
-          toast.error("查询失败", { description: msg })
+          toast.error(tr("查询失败"), { description: msg })
         }
       }
     },
     [states, patch],
   )
 
-  function handleSearch(id: string) {
+  function handleSearch(id: string, value?: string) {
     const cur = states[id]
-    if (!cur) return
-    const host = cur.host.trim()
+    if (!cur || cur.loading) return
+    const host = (value ?? cur.host).trim()
     if (!host) {
-      toast.warning("请输入 IPv4 地址")
+      toast.warning(tr("请输入 IPv4 地址"))
       return
     }
     if (!isIPv4String(host)) {
-      toast.error("请输入合法的 IPv4 地址")
+      toast.error(tr("请输入合法的 IPv4 地址"))
       return
     }
     add(host)
-    runQuery(id, { submitted: true })
+    runQuery(id, { host, submitted: true })
   }
 
   function handleDetailChange(id: string, detail: boolean) {
@@ -177,22 +178,23 @@ export function HostView() {
     <Tabs
       value={activeId}
       onValueChange={setActiveId}
-      className="flex h-full min-w-0 flex-col gap-0"
+      className="@container flex h-full min-w-0 flex-col gap-0"
     >
-      <div className="flex shrink-0 items-center gap-1 border-b border-border px-2 py-1.5">
-        <TabsList variant="line" className="h-7 w-fit bg-transparent p-0">
+      <div className="flex min-h-12 shrink-0 items-center gap-1 border-b px-3 @3xl:px-4 @5xl:px-6">
+        <TabsList variant="line" className="min-w-0 justify-start overflow-x-auto overflow-y-hidden bg-transparent p-0 [scrollbar-width:none] group-data-horizontal/tabs:h-12">
           {tabs.map((t) => (
             <TabsTrigger
               key={t.id}
               value={t.id}
-              className="group relative h-7 gap-1.5 rounded-md px-2.5 pr-6"
+              title={states[t.id]?.host}
+              className="group relative h-10 flex-none gap-1.5 rounded-md px-2.5 pr-6 text-[13px]"
             >
-              <span className="max-w-28 truncate">{t.title}</span>
+              <span className="max-w-28 truncate">{tr("主机 {n}", { n: t.seq ?? tabs.indexOf(t) + 1 })}</span>
               {tabs.length > 1 && (
                 <span
                   role="button"
                   tabIndex={0}
-                  aria-label="关闭标签"
+                  aria-label={tr("关闭标签")}
                   onClick={(e) => {
                     e.stopPropagation()
                     closeTab(t.id)
@@ -215,13 +217,25 @@ export function HostView() {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="新建主机查询"
-          title="新建主机标签"
+          aria-label={tr("新建主机查询")}
+          title={tr("新建主机标签")}
           onClick={addTab}
           className="h-7 w-7"
         >
           <Plus />
         </Button>
+        {active?.submitted && (
+          <HostToolbar
+            key={activeId}
+            host={active.host}
+            detail={active.detail}
+            loading={active.loading}
+            history={hostHistory}
+            onQuery={(host) => handleSearch(activeId, host)}
+            onModeChange={(detail) => handleDetailChange(activeId, detail)}
+            onRefresh={() => runQuery(activeId)}
+          />
+        )}
       </div>
 
       {tabs.map((t) => {
@@ -230,132 +244,42 @@ export function HostView() {
           <TabsContent
             key={t.id}
             value={t.id}
-            className="flex min-w-0 flex-1 flex-col overflow-hidden"
+            className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
           >
             {st.submitted ? (
-              <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-3">
-                {/* 紧凑搜索框（撑满，内嵌模式切换） + 刷新（右侧） */}
-                <div className="flex shrink-0 items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <HostSearchBox
-                      size="sm"
-                      value={st.host}
-                      onChange={(v) => patch(t.id, { host: v })}
-                      onSearch={() => handleSearch(t.id)}
-                      searching={st.loading}
-                      rightSlot={
-                        <TooltipProvider delayDuration={200}>
-                        <div className="flex items-center rounded-md ring-1 ring-foreground/15 p-0.5">
-                          <button
-                            type="button"
-                            onClick={() => handleDetailChange(t.id, false)}
-                            title="普通画像"
-                            className={
-                              "h-6 rounded px-2 text-[11px] transition-colors " +
-                              (!st.detail
-                                ? "bg-foreground text-background"
-                                : "text-muted-foreground hover:text-foreground")
-                            }
-                          >
-                            普通
-                          </button>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                onClick={() => handleDetailChange(t.id, true)}
-                                className={
-                                  "h-6 rounded px-2 text-[11px] transition-colors " +
-                                  (st.detail
-                                    ? "bg-foreground text-background"
-                                    : "text-muted-foreground hover:text-foreground")
-                                }
-                              >
-                                详情
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent side="bottom" sideOffset={6} className="max-w-[240px]">
-                              <p className="font-medium">端口详情模式</p>
-                              <p className="mt-1 text-[11px] text-muted-foreground">
-                                该接口 detail=true 响应缓慢，常超时，请耐心等待。
-                              </p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </div>
-                        </TooltipProvider>
-                      }
-                    />
+              <>
+                {st.loading && (
+                  <div className="space-y-4 overflow-hidden p-6" aria-busy="true">
+                    <Skeleton className="h-7 w-48" />
+                    <Skeleton className="mb-7 h-4 w-72" />
+                    {Array.from({ length: 10 }, (_, i) => <Skeleton key={i} className="h-7 w-full" />)}
                   </div>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9 shrink-0"
-                    title="刷新"
-                    onClick={() => runQuery(t.id)}
-                    disabled={st.loading}
-                  >
-                    <RotateCw className={st.loading ? "size-4 animate-spin" : "size-4"} />
-                  </Button>
-                </div>
-
-                {/* Hero 卡 */}
-                <div className="mt-3 shrink-0">
-                  {st.loading && !st.result ? (
-                    <div className="h-16 animate-pulse rounded-xl bg-muted/40" />
-                  ) : st.result ? (
-                    <HostSummary result={st.result} />
-                  ) : null}
-                </div>
-
-                {/* 错误条 */}
+                )}
                 {st.error && (
-                  <div className="mt-2 flex shrink-0 items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  <div role="alert" className="m-5 flex items-center gap-3 rounded-lg border p-3 text-sm text-destructive">
                     <AlertCircle className="size-4 shrink-0" />
-                    <span className="flex-1">{st.error}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2 text-xs text-destructive hover:bg-destructive/20"
-                      onClick={() => runQuery(t.id)}
-                      disabled={st.loading}
-                    >
-                      <RotateCw className={st.loading ? "size-3 animate-spin" : "size-3"} />
-                      重试
+                    <span className="min-w-0 flex-1 wrap-anywhere">{tBackend(st.error)}</span>
+                    <Button variant="ghost" size="sm" onClick={() => runQuery(t.id)}>
+                      <RotateCw />{tr("重试")}
                     </Button>
                   </div>
                 )}
-
-                {/* KPI 数字卡 */}
-                <div className="mt-3 shrink-0">
-                  {st.loading && !st.result ? (
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="h-16 animate-pulse rounded-xl bg-muted/40" />
-                      ))}
-                    </div>
-                  ) : st.result ? (
-                    <HostStats
-                      stats={st.detail ? detailStats(st.result) : normalStats(st.result)}
-                    />
-                  ) : null}
-                </div>
-
-                {/* 内容区：普通/详情两套布局，由顶部切换控制 */}
-                <div className="mt-3 min-h-0 flex-1 overflow-auto">
-                  {st.detail ? (
-                    <HostPortsCards result={st.result} loading={st.loading && !st.result} />
-                  ) : (
-                    <HostOverview result={st.result} loading={st.loading && !st.result} />
-                  )}
-                </div>
-              </div>
+                {st.result && (
+                  <HostPortMatrix
+                    result={st.result}
+                    view={st.view}
+                    onChange={(view) => patch(t.id, { view })}
+                    onSwitchToDetail={() => handleDetailChange(t.id, true)}
+                  />
+                )}
+              </>
             ) : (
               // 空态
               <div className="flex flex-1 flex-col items-center justify-start gap-8 overflow-auto p-6 pt-[30vh]">
                 <div className="flex w-full max-w-2xl flex-col items-center gap-3">
-                  <h2 className="text-lg font-semibold">主机画像查询</h2>
+                  <h2 className="text-lg font-semibold">{tr("主机画像查询")}</h2>
                   <p className="text-sm text-muted-foreground">
-                    输入 IPv4 地址查看主机的协议、端口、产品画像
+                    {tr("输入 IPv4 地址查看主机的协议、端口、产品画像")}
                   </p>
                   <HostSearchBox
                     value={st.host}
@@ -367,11 +291,7 @@ export function HostView() {
                 </div>
                 <HostHistoryList
                   history={history}
-                  onPick={(h) => {
-                    add(h)
-                    patch(t.id, { host: h })
-                    runQuery(t.id, { host: h, submitted: true })
-                  }}
+                  onPick={(host) => handleSearch(t.id, host)}
                   onRemove={remove}
                   onClear={clear}
                 />

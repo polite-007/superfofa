@@ -5,6 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useI18n } from "@/i18n"
 
 // 逻辑连接符
 const LOGIC: { op: string; meaning: string; note: string }[] = [
@@ -141,35 +142,36 @@ function Mark({ ok }: { ok: boolean }) {
 }
 
 export function SyntaxHelpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const { t } = useI18n()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>FOFA 查询语法参考</DialogTitle>
+          <DialogTitle>{t("FOFA 查询语法参考")}</DialogTitle>
           <DialogDescription>
-            直接输入查询语句，将从标题、HTML 内容、HTTP 头信息、URL 字段中搜索。多与或关系尽量用 () 包含。
+            {t("直接输入查询语句，将从标题、HTML 内容、HTTP 头信息、URL 字段中搜索。多与或关系尽量用 () 包含。")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-5 py-2">
           {/* 逻辑连接符 */}
           <div className="flex flex-col gap-2">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">逻辑连接符</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("逻辑连接符")}</h4>
             <div className="overflow-hidden rounded-lg ring-1 ring-foreground/10">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-3 py-1.5 text-left font-medium">连接符</th>
-                    <th className="px-3 py-1.5 text-left font-medium">含义</th>
-                    <th className="px-3 py-1.5 text-left font-medium">说明</th>
+                    <th className="px-3 py-1.5 text-left font-medium">{t("连接符")}</th>
+                    <th className="px-3 py-1.5 text-left font-medium">{t("含义")}</th>
+                    <th className="px-3 py-1.5 text-left font-medium">{t("说明")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {LOGIC.map((it) => (
                     <tr key={it.op} className="border-t border-border/60">
                       <td className="whitespace-nowrap px-3 py-1.5 font-mono text-xs text-foreground">{it.op}</td>
-                      <td className="px-3 py-1.5 text-xs text-foreground/90">{it.meaning}</td>
-                      <td className="px-3 py-1.5 text-xs text-muted-foreground">{it.note}</td>
+                      <td className="px-3 py-1.5 text-xs text-foreground/90">{t(it.meaning)}</td>
+                      <td className="px-3 py-1.5 text-xs text-muted-foreground">{t(it.note)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -180,14 +182,14 @@ export function SyntaxHelpDialog({ open, onOpenChange }: { open: boolean; onOpen
           {/* 各分类 */}
           {SECTIONS.map((sec) => (
             <div key={sec.title} className="flex flex-col gap-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{sec.title}</h4>
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(sec.title)}</h4>
               <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-xs text-muted-foreground">
                     <tr>
-                      <th className="px-3 py-1.5 text-left font-medium">语法</th>
-                      <th className="px-3 py-1.5 text-left font-medium">例句</th>
-                      <th className="px-3 py-1.5 text-left font-medium">用途</th>
+                      <th className="px-3 py-1.5 text-left font-medium">{t("语法")}</th>
+                      <th className="px-3 py-1.5 text-left font-medium">{t("例句")}</th>
+                      <th className="px-3 py-1.5 text-left font-medium">{t("用途")}</th>
                       <th className="px-2 py-1.5 text-center font-medium" title="=">=</th>
                       <th className="px-2 py-1.5 text-center font-medium" title="!=">!=</th>
                       <th className="px-2 py-1.5 text-center font-medium" title="*=">*=</th>
@@ -198,7 +200,7 @@ export function SyntaxHelpDialog({ open, onOpenChange }: { open: boolean; onOpen
                       <tr key={`${r.syntax}-${i}`} className="border-t border-border/60">
                         <td className="whitespace-nowrap px-3 py-1.5 font-mono text-xs text-foreground">{r.syntax}</td>
                         <td className="px-3 py-1.5 font-mono text-xs text-emerald-400">{r.example}</td>
-                        <td className="px-3 py-1.5 text-xs text-muted-foreground">{r.usage}</td>
+                        <td className="px-3 py-1.5 text-xs text-muted-foreground">{t(r.usage)}</td>
                         <td className="px-2 py-1.5 text-center text-xs"><Mark ok={r.eq} /></td>
                         <td className="px-2 py-1.5 text-center text-xs"><Mark ok={r.neq} /></td>
                         <td className="px-2 py-1.5 text-center text-xs"><Mark ok={r.fuzzy} /></td>
@@ -211,7 +213,7 @@ export function SyntaxHelpDialog({ open, onOpenChange }: { open: boolean; onOpen
           ))}
 
           <p className="px-1 text-xs text-muted-foreground">
-            关于建站软件的搜索语法请参考 FOFA 组件列表。标注"个人版+/专业版+/商业版+"的功能需对应等级账号。
+            {t('关于建站软件的搜索语法请参考 FOFA 组件列表。标注"个人版+/专业版+/商业版+"的功能需对应等级账号。')}
           </p>
         </div>
       </DialogContent>

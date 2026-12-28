@@ -14,6 +14,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { CHANGELOG } from "../views/version/changelog"
+import { useI18n } from "@/i18n"
 
 
 export type MenuKey = "query" | "host" | "aggregate" | "export" | "config"
@@ -29,12 +30,13 @@ const menus: { key: MenuKey; label: string; icon: React.ComponentType<{ classNam
 // 侧边栏底部：展开时显示 appicon + 名称/版本 + 收起箭头；收起时只显示展开箭头
 function SidebarToggle() {
   const { toggleSidebar, state } = useSidebar()
+  const { t } = useI18n()
   const collapsed = state === "collapsed"
   return (
     <button
       onClick={toggleSidebar}
-      title={collapsed ? "展开侧边栏" : "收起侧边栏"}
-      aria-label={collapsed ? "展开侧边栏" : "收起侧边栏"}
+      title={collapsed ? t("展开侧边栏") : t("收起侧边栏")}
+      aria-label={collapsed ? t("展开侧边栏") : t("收起侧边栏")}
       className="flex w-full items-center gap-2 rounded-md p-2 text-left text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center"
     >
       {/* 展开时：appicon + 名称 + 版本 + 收起箭头 */}
@@ -65,22 +67,23 @@ export function AppSidebar({
   active: MenuKey
   onSelect: (key: MenuKey) => void
 }) {
+  const { t } = useI18n()
   return (
     <Sidebar collapsible="icon" className="absolute inset-y-0 h-full">
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>功能</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("功能")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menus.map((m) => (
                 <SidebarMenuItem key={m.key}>
                   <SidebarMenuButton
                     isActive={active === m.key}
-                    tooltip={m.label}
+                    tooltip={t(m.label)}
                     onClick={() => onSelect(m.key)}
                   >
                     <m.icon />
-                    <span>{m.label}</span>
+                    <span>{t(m.label)}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

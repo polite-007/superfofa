@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useI18n } from "@/i18n"
 
 // 有总数分页：用 total + pageSize 算总页数，精确控制上下页可用性
 export function Pagination({
@@ -17,6 +18,7 @@ export function Pagination({
   onPage: (p: number) => void
   disabled?: boolean
 }) {
+  const { t } = useI18n()
   const totalPages = total > 0 ? Math.max(1, Math.ceil(total / pageSize)) : 1
   const canPrev = page > 1 && !disabled
   const canNext = page < totalPages && !disabled
@@ -50,10 +52,10 @@ export function Pagination({
         disabled={!canPrev}
       >
         <ChevronLeft className="size-3.5" />
-        上一页
+        {t("上一页")}
       </Button>
       <div className="flex items-center gap-1.5">
-        <span>第</span>
+        <span>{t("第")}</span>
         <Input
           className="h-7 w-14 text-center text-xs tabular-nums"
           inputMode="numeric"
@@ -67,7 +69,7 @@ export function Pagination({
             }
           }}
         />
-        <span>页 / 共 {totalPages} 页</span>
+        <span>{t("页 / 共 {n} 页", { n: totalPages })}</span>
       </div>
       <Button
         variant="outline"
@@ -75,7 +77,7 @@ export function Pagination({
         onClick={() => onPage(page + 1)}
         disabled={!canNext}
       >
-        下一页
+        {t("下一页")}
         <ChevronRight className="size-3.5" />
       </Button>
     </div>

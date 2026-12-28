@@ -14,8 +14,11 @@ import {
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { t, useI18n } from "@/i18n"
+import { cardCertificate } from "./card-certificate"
 import {
   CARD_FIELD_MAP,
+  cardHostDisplay,
   cardHostLabel,
   cardJumpUrl,
   cardStatusTone,
@@ -40,9 +43,9 @@ const STATUS_TONE: Record<string, string> = {
 async function copyText(value: string) {
   try {
     await navigator.clipboard.writeText(value)
-    toast.success("已复制")
+    toast.success(t("已复制"))
   } catch {
-    toast.error("复制失败")
+    toast.error(t("复制失败"))
   }
 }
 
@@ -62,8 +65,8 @@ function CopyButton({
         e.stopPropagation()
         void copyText(value)
       }}
-      title={`复制${label}`}
-      aria-label={`复制${label}`}
+      title={t("复制{label}", { label })}
+      aria-label={t("复制{label}", { label })}
       className={cn(
         "inline-flex size-[18px] shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover/row:opacity-100 group-hover/block:opacity-100 focus-visible:opacity-100",
         className,
@@ -169,13 +172,87 @@ function ContentSection({ field, value }: { field: CardFieldDef; value: string }
             onClick={() => setExpanded((prev) => !prev)}
             className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            {expanded ? "收起" : "展开全部"}
+            {expanded ? t("收起") : t("展开全部")}
             <ChevronRight
               className={cn("size-3 transition-transform", expanded && "rotate-90")}
             />
           </button>
         </div>
       ) : null}
+    </div>
+  )
+}
+
+function CertificateSection({ row, fields }: { row: Row; fields: string[] }) {
+  const [open, setOpen] = useState(false)
+  const { tls, jarm, details, raw } = cardCertificate(row, fields)
+  const expandable = Boolean(raw || details.length || jarm)
+  if (!expandable && !tls) return null
+
+  const toggleLabel = open ? t("收起证书") : t("展开证书")
+  const copyValue = raw || details.map(({ label, value }) => `${t(label)}: ${value}`).join("\n")
+
+  return (
+    <div className="mt-3 min-w-0 cursor-default rounded-[10px] border px-2.5" data-no-card-click>
+      <div className="flex min-h-9 items-center gap-2 text-[13px]">
+        <button
+          type="button"
+          disabled={!expandable}
+          aria-expanded={expandable ? open : undefined}
+          aria-label={expandable ? toggleLabel : undefined}
+          title={expandable ? toggleLabel : undefined}
+          onClick={() => setOpen((prev) => !prev)}
+          className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded enabled:cursor-pointer enabled:hover:text-muted-foreground"
+        >
+          {expandable && (
+            <ChevronRight className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-90")} />
+          )}
+          <span>Certificate</span>
+          <span className="ml-auto flex min-w-0 items-center gap-1.5">
+            {tls && <Badge variant="outline" className="h-5 px-1.5 py-0 text-[9.5px]">{tls}</Badge>}
+            {jarm && (
+              <Badge variant="outline" className="h-5 min-w-0 truncate px-1.5 py-0 text-[9.5px]" title={jarm}>
+                {jarm.length > 8 ? `${jarm.slice(0, 8)}…` : jarm}
+              </Badge>
+            )}
+          </span>
+        </button>
+        {copyValue && (
+          <CopyButton value={copyValue} label={t("证书")} className="opacity-100 hover:bg-transparent" />
+        )}
+      </div>
+      {open && expandable && (
+        <div className="space-y-2.5 border-t py-2.5 text-xs leading-relaxed">
+          {(details.length > 0 || jarm) && (
+            <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-1">
+              {details.map(({ label, value }) => (
+                <div key={label} className="contents">
+                  <dt className="text-muted-foreground">{t(label)}</dt>
+                  <dd className="select-text tabular-nums [overflow-wrap:anywhere]">{value}</dd>
+                </div>
+              ))}
+              {jarm && (
+                <>
+                  <dt className="text-muted-foreground">JARM</dt>
+                  <dd className="flex min-w-0 items-start gap-1.5">
+                    <span className="min-w-0 select-text font-mono text-[10.5px] break-all text-balance">{jarm}</span>
+                    <CopyButton value={jarm} label="JARM" className="opacity-100" />
+                  </dd>
+                </>
+              )}
+            </dl>
+          )}
+          {raw && (
+            <pre
+              tabIndex={0}
+              aria-label={t("证书原文")}
+              className="max-h-64 overflow-y-auto rounded-md bg-muted/50 px-3 py-2.5 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-foreground/85 select-text [overflow-wrap:anywhere] [scrollbar-width:thin]"
+            >
+              {raw}
+            </pre>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -189,12 +266,13 @@ export type AssetCardProps = {
 }
 
 export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHost }: AssetCardProps) {
-  const [certOpen, setCertOpen] = useState(false)
+  const { t } = useI18n()
   const [bodyOpen, setBodyOpen] = useState(false)
 
   const web = isWebAsset(row)
   const title = cardTitle(row)
-  const hostLabel = cardHostLabel(row)
+  const hostLabel = cardHostLabel(row) // 复制 / 跳转用：含 scheme 的完整地址
+  const hostDisplay = cardHostDisplay(row) // 标题展示：https 带 scheme，http 只显示 host
   const jumpUrl = cardJumpUrl(row)
   const protocol = (row.protocol ?? "").trim()
   const rawStatus = (row.status_code ?? "").trim()
@@ -210,15 +288,14 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
     (settings.tier === "business" || settings.tier === "enterprise")
 
   const visibleFields = settings.fields
+    .filter((key) => !CERT_KEYS.includes(key))
     .map((key) => CARD_FIELD_MAP[key])
     .filter((field): field is CardFieldDef => Boolean(field))
     .filter((field) => isCardFieldSupported(field, settings.tier))
     .map((field) => ({ field, value: renderCardFieldValue(field, row) }))
     .filter(({ value }) => Boolean(value))
 
-  const leftFields = visibleFields.filter(
-    ({ field }) => !field.block && !CERT_KEYS.includes(field.key),
-  )
+  const leftFields = visibleFields.filter(({ field }) => !field.block)
   const contentFields = visibleFields.filter(({ field }) => {
     if (!field.block) return false
     // Body 只通过左下角「查看正文」弹窗展示，不在卡片右侧重复渲染
@@ -227,11 +304,6 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
     if (field.key === "banner") return !web
     return true
   })
-  const certFields = visibleFields.filter(({ field }) => CERT_KEYS.includes(field.key))
-  const certValue = certFields.find(({ field }) => field.key === "cert")?.value ?? ""
-  const jarmValue = certFields.find(({ field }) => field.key === "jarm")?.value ?? ""
-  const tlsValue = certFields.find(({ field }) => field.key === "tls.version")?.value ?? ""
-  const certCopyValue = certValue || jarmValue
 
   function openHostTarget() {
     if (preview) return
@@ -252,6 +324,9 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
   function handleCardClick(e: React.MouseEvent<HTMLElement>) {
     if (preview) return
     const target = e.target as HTMLElement
+    // 正文弹窗经 Portal 渲染在 article 之外，但 React 合成事件仍会冒泡回卡片；
+    // 按 DOM 包含关系过滤，避免点击弹窗正文或遮罩时触发卡片跳转
+    if (!e.currentTarget.contains(target)) return
     if (target.closest("button, a, input, textarea, select, [data-no-card-click]")) return
     openHostTarget()
   }
@@ -268,7 +343,7 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
         {settings.tier !== "personal" ? (
           <div
             className="grid size-[30px] shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"
-            title={web ? "网站资产" : "协议资产"}
+            title={web ? t("网站资产") : t("协议资产")}
           >
             {web ? <Globe className="size-4" /> : <Server className="size-4" />}
           </div>
@@ -279,23 +354,23 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
             <button
               type="button"
               onClick={openHostTarget}
-              title={web ? "打开站点" : "打开主机画像"}
+              title={web ? t("打开站点") : t("打开主机画像")}
               className={cn(
                 "min-w-0 truncate text-left font-mono text-[18px] font-semibold leading-snug hover:underline hover:underline-offset-2",
                 preview && "text-[15px]",
               )}
             >
-              {hostLabel || "-"}
+              {hostDisplay || "-"}
             </button>
             {hostLabel ? (
               <>
                 <HostAction
-                  title="复制 host"
+                  title={t("复制地址")}
                   icon={<Copy className="size-3" />}
                   onClick={() => void copyText(hostLabel)}
                 />
                 <HostAction
-                  title={web ? "跳转 host" : "打开主机画像"}
+                  title={web ? t("跳转 host") : t("打开主机画像")}
                   icon={<ExternalLink className="size-3" />}
                   onClick={openHostTarget}
                 />
@@ -313,7 +388,7 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
                   : "border-amber-500/50 text-amber-600 dark:text-amber-400",
               )}
             >
-              {web ? "网站" : "协议"}
+              {web ? t("网站") : t("协议")}
             </Badge>
             {protocol ? (
               <Badge variant="outline" className="h-6 px-2 py-0 text-[11.5px] font-medium">
@@ -343,11 +418,11 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
           )}
         >
           <div className="flex min-h-0 min-w-0 flex-col gap-2">
-            <MetaRow label="标题" value={title} bold copy={title !== "-"} />
+            <MetaRow label={t("标题")} value={title} bold copy={title !== "-"} />
             {leftFields.map(({ field, value }) => (
               <MetaRow
                 key={field.key}
-                label={field.label}
+                label={t(field.label)}
                 value={value}
                 mono={field.mono}
               />
@@ -357,8 +432,8 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
               <button
                 type="button"
                 onClick={openHostProfile}
-                title="打开主机画像"
-                aria-label="打开主机画像"
+                title={t("打开主机画像")}
+                aria-label={t("打开主机画像")}
                 className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Server className="size-4" />
@@ -367,8 +442,8 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
                 <button
                   type="button"
                   onClick={() => setBodyOpen(true)}
-                  title="查看正文"
-                  aria-label="查看正文"
+                  title={t("查看正文")}
+                  aria-label={t("查看正文")}
                   className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <FileText className="size-4" />
@@ -384,67 +459,17 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
           </div>
         </div>
 
-        {certFields.length > 0 ? (
-          <div className="mt-3 rounded-[10px] border px-2.5" data-no-card-click>
-            <div className="flex min-h-9 items-center gap-2 text-[13px]">
-              <button
-                type="button"
-                onClick={() => setCertOpen((prev) => !prev)}
-                title={certOpen ? "收起证书" : "展开证书"}
-                aria-label={certOpen ? "收起证书" : "展开证书"}
-                className="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <ChevronRight
-                  className={cn("size-3.5 transition-transform", certOpen && "rotate-90")}
-                />
-              </button>
-              <span>Certificate</span>
-              <div className="ml-auto flex min-w-0 items-center gap-1.5">
-                {tlsValue ? (
-                  <Badge variant="outline" className="h-5 px-1.5 py-0 text-[9.5px]">
-                    {tlsValue}
-                  </Badge>
-                ) : null}
-                {jarmValue ? (
-                  <Badge
-                    variant="outline"
-                    className="h-5 max-w-[92px] truncate px-1.5 py-0 text-[9.5px]"
-                    title={jarmValue}
-                  >
-                    {jarmValue.slice(0, 8)}...
-                  </Badge>
-                ) : null}
-                {certCopyValue ? (
-                  <CopyButton
-                    value={certCopyValue}
-                    label="证书"
-                    className="opacity-100 hover:bg-transparent"
-                  />
-                ) : null}
-              </div>
-            </div>
-            {certOpen ? (
-              <div className="pb-2.5 text-[12px] leading-relaxed break-all text-muted-foreground">
-                {certValue ? <div>{certValue}</div> : null}
-                {jarmValue ? (
-                  <div className="mt-1.5 rounded-md bg-muted/50 p-2 font-mono text-[10.5px] whitespace-pre-wrap">
-                    {jarmValue}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+        <CertificateSection row={row} fields={settings.fields} />
       </div>
 
       <Dialog open={bodyOpen} onOpenChange={setBodyOpen}>
         <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>正文</DialogTitle>
+            <DialogTitle>{t("正文")}</DialogTitle>
             <DialogDescription className="truncate">{hostLabel || title}</DialogDescription>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
-            {bodyText || "暂无正文"}
+            {bodyText || t("暂无正文")}
           </div>
           <DialogFooter>
             <Button
@@ -454,10 +479,10 @@ export function AssetCard({ row, settings, preview = false, onOpenUrl, onOpenHos
               disabled={!bodyText}
             >
               <Copy className="size-3.5" />
-              复制正文
+              {t("复制正文")}
             </Button>
             <Button size="sm" onClick={() => setBodyOpen(false)}>
-              关闭
+              {t("关闭")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -497,8 +522,8 @@ export function CardView({
         <div className="grid size-11 place-items-center rounded-full bg-muted">
           <Search className="size-5" />
         </div>
-        <span className="text-sm font-medium text-foreground">没有匹配结果</span>
-        <span className="text-xs">换一个查询语法，或放宽筛选条件后重试</span>
+        <span className="text-sm font-medium text-foreground">{t("没有匹配结果")}</span>
+        <span className="text-xs">{t("换一个查询语法，或放宽筛选条件后重试")}</span>
       </div>
     )
   }

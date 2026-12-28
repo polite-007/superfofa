@@ -1,3 +1,4 @@
+import { t, tBackend, useI18n } from "@/i18n"
 import * as React from "react"
 import { AlertCircle, CheckCircle2, Download, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
@@ -11,7 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
-import { BrowserOpenURL, EventsOn } from "../../../wailsjs/runtime/runtime"
+import { EventsOn } from "../../../wailsjs/runtime/runtime"
+import { openExternalUrl } from "@/lib/open-url"
 import {
   CancelUpdate,
   CheckUpdate,
@@ -44,10 +46,11 @@ function progressText(state: app.UpdateState) {
   if (state.total && state.total > 0 && state.percent != null) {
     return `${state.percent.toFixed(1)}%（${formatBytes(state.downloaded)} / ${formatBytes(state.total)}）`
   }
-  return `已下载 ${formatBytes(state.downloaded)}`
+  return t("已下载 {size}", { size: formatBytes(state.downloaded) })
 }
 
 export function CheckUpdateButton() {
+  const { t } = useI18n()
   const [state, setState] = React.useState<app.UpdateState>(idleState)
   const [open, setOpen] = React.useState(false)
   const toastVersions = React.useRef(new Set<string>())
@@ -57,8 +60,8 @@ export function CheckUpdateButton() {
     setState(normalized)
     if (normalized.auto_toast && normalized.info?.latest_version && !toastVersions.current.has(normalized.info.latest_version)) {
       toastVersions.current.add(normalized.info.latest_version)
-      toast.info("发现新版本", {
-        description: `最新版本 ${normalized.info.latest_version}，点击右上角更新图标查看`,
+      toast.info(t("发现新版本"), {
+        description: t("最新版本 {version}，点击右上角更新图标查看", { version: normalized.info.latest_version }),
       })
     }
     if (normalized.phase === "ready" || normalized.phase === "installing") {
@@ -90,8 +93,8 @@ export function CheckUpdateButton() {
       const res = await CheckUpdate()
       if (!res.has_update) {
         setState(app.UpdateState.createFrom({ phase: "idle", info: res }))
-        toast.success("当前已是最新版本", {
-          description: `版本 ${res.current_version}`,
+        toast.success(t("当前已是最新版本"), {
+          description: t("版本 {version}", { version: res.current_version }),
         })
       } else {
         const next = app.UpdateState.createFrom({
@@ -105,7 +108,7 @@ export function CheckUpdateButton() {
     } catch (e) {
       const message = String(e)
       setState(app.UpdateState.createFrom({ phase: "error", message }))
-      toast.error("检查更新失败", { description: message })
+      toast.error(t("检查更新失败"), { description: message })
     }
   }
 
@@ -114,7 +117,7 @@ export function CheckUpdateButton() {
       const next = await StartUpdate()
       applyState(next)
     } catch (e) {
-      toast.error("启动更新失败", { description: String(e) })
+      toast.error(t("启动更新失败"), { description: String(e) })
       try {
         const next = await GetUpdateState()
         applyState(next)
@@ -128,7 +131,7 @@ export function CheckUpdateButton() {
     try {
       await CancelUpdate()
     } catch (e) {
-      toast.error("取消更新失败", { description: String(e) })
+      toast.error(t("取消更新失败"), { description: String(e) })
     }
   }
 
@@ -136,24 +139,24 @@ export function CheckUpdateButton() {
     try {
       await InstallAndRestart()
     } catch (e) {
-      toast.error("安装更新失败", { description: String(e) })
+      toast.error(t("安装更新失败"), { description: String(e) })
     }
   }
 
   const handleManualDownload = () => {
     const url = state.info?.download_url || state.info?.release_url
-    if (url) BrowserOpenURL(url)
+    if (url) openExternalUrl(url)
   }
 
   const preventClose = state.phase === "ready" || state.phase === "installing"
   const loading = isBusy(state.phase)
   const title = state.phase === "available"
-    ? "发现新版本"
+    ? t("发现新版本")
     : state.phase === "ready"
-      ? "更新准备就绪"
+      ? t("更新准备就绪")
       : state.phase === "downloading"
-        ? "正在下载更新"
-        : "检查更新"
+        ? t("正在下载更新")
+        : t("检查更新")
 
   return (
     <>
@@ -221,52 +224,52 @@ export function CheckUpdateButton() {
           {["verifying", "extracting"].includes(state.phase) && (
             <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
               <RefreshCw className="h-4 w-4 animate-spin" />
-              <span>{state.message || "正在准备更新"}</span>
+              <span>{state.message ? tBackend(state.message) : t("正在准备更新")}</span>
             </div>
           )}
 
           {state.phase === "ready" && (
             <div className="flex gap-2 rounded-lg border border-primary/30 bg-primary/10 p-3 text-xs text-primary">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>更新已准备就绪，应用需要重启以完成安装。</span>
+              <span>{t("更新已准备就绪，应用需要重启以完成安装。")}</span>
             </div>
           )}
 
           {state.phase === "error" && state.message && (
             <div className="flex gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{state.message}</span>
+              <span>{tBackend(state.message)}</span>
             </div>
           )}
 
           <DialogFooter className="gap-2 sm:gap-2">
             {state.phase === "downloading" && (
-              <Button variant="outline" onClick={handleCancel}>取消下载</Button>
+              <Button variant="outline" onClick={handleCancel}>{t("取消下载")}</Button>
             )}
             {state.phase === "available" && (
               <>
-                <Button variant="outline" onClick={() => setOpen(false)}>关闭</Button>
+                <Button variant="outline" onClick={() => setOpen(false)}>{t("关闭")}</Button>
                 {state.info?.auto_install_available ? (
                   <Button onClick={handleStartUpdate}>
                     <Download className="h-4 w-4" />
-                    立即更新
+                    {t("立即更新")}
                   </Button>
                 ) : (
-                  <Button onClick={handleManualDownload}>前往下载</Button>
+                  <Button onClick={handleManualDownload}>{t("前往下载")}</Button>
                 )}
               </>
             )}
             {state.phase === "ready" && (
-              <Button onClick={handleInstall}>重启并安装</Button>
+              <Button onClick={handleInstall}>{t("重启并安装")}</Button>
             )}
             {state.phase === "installing" && (
-              <Button disabled>正在重启...</Button>
+              <Button disabled>{t("正在重启...")}</Button>
             )}
             {state.phase === "error" && (
               <>
-                <Button variant="outline" onClick={() => setOpen(false)}>关闭</Button>
-                {state.info?.release_url && <Button variant="outline" onClick={handleManualDownload}>前往下载</Button>}
-                <Button onClick={handleStartUpdate}>重试</Button>
+                <Button variant="outline" onClick={() => setOpen(false)}>{t("关闭")}</Button>
+                {state.info?.release_url && <Button variant="outline" onClick={handleManualDownload}>{t("前往下载")}</Button>}
+                <Button onClick={handleStartUpdate}>{t("重试")}</Button>
               </>
             )}
           </DialogFooter>
@@ -278,21 +281,21 @@ export function CheckUpdateButton() {
 
 function dialogTitle(state: app.UpdateState) {
   switch (state.phase) {
-    case "downloading": return "正在下载更新"
-    case "verifying": return "正在校验更新"
-    case "extracting": return "正在解压更新"
-    case "ready": return "更新准备就绪"
-    case "installing": return "正在安装更新"
-    case "error": return "更新失败"
-    default: return state.info?.has_update ? "发现新版本" : "检查更新"
+    case "downloading": return t("正在下载更新")
+    case "verifying": return t("正在校验更新")
+    case "extracting": return t("正在解压更新")
+    case "ready": return t("更新准备就绪")
+    case "installing": return t("正在安装更新")
+    case "error": return t("更新失败")
+    default: return state.info?.has_update ? t("发现新版本") : t("检查更新")
   }
 }
 
 function dialogDescription(state: app.UpdateState) {
   const info = state.info
-  if (!info) return state.message || "检查 super-fofa 是否有新版本。"
-  if (state.phase === "ready") return `当前 ${info.current_version}，最新 ${info.latest_version}`
-  if (state.phase === "installing") return "应用即将关闭并重启。"
-  if (state.phase === "error") return "更新过程中出现问题，可以重试或手动下载。"
-  return `当前 ${info.current_version}，最新 ${info.latest_version}`
+  if (!info) return state.message ? tBackend(state.message) : t("检查 super-fofa 是否有新版本。")
+  if (state.phase === "ready") return t("当前 {current}，最新 {latest}", { current: info.current_version, latest: info.latest_version })
+  if (state.phase === "installing") return t("应用即将关闭并重启。")
+  if (state.phase === "error") return t("更新过程中出现问题，可以重试或手动下载。")
+  return t("当前 {current}，最新 {latest}", { current: info.current_version, latest: info.latest_version })
 }

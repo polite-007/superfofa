@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Minus, Maximize2, Minimize2, X, Sun, Moon, Github } from "lucide-react"
+import { Minus, Maximize2, Minimize2, X, Sun, Moon, Github, Languages } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useTheme } from "@/hooks/use-theme"
@@ -8,10 +8,11 @@ import { CheckUpdateButton } from "@/views/version/check-update"
 import {
   WindowMinimise,
   WindowToggleMaximise,
-  BrowserOpenURL,
   EventsOn,
   EventsOff,
 } from "../../wailsjs/runtime/runtime"
+import { openExternalUrl } from "@/lib/open-url"
+import { useI18n } from "@/i18n"
 import { RequestQuit } from "../../wailsjs/go/app/App"
 
 const GITHUB_URL = "https://github.com/polite-007/superfofa"
@@ -28,6 +29,7 @@ export function TitleBar() {
   const [maximised, setMaximised] = useState(false)
   const [sloganIndex, setSloganIndex] = useState(0)
   const { theme, toggle } = useTheme()
+  const { t, toggleLang } = useI18n()
 
   useEffect(() => {
     // 监听 Wails 窗口最大化/还原事件，同步图标状态
@@ -58,11 +60,11 @@ export function TitleBar() {
         <Button
           variant="ghost"
           size="sm"
-          title="点击切换标语"
+          title={t("点击切换标语")}
           onClick={() => setSloganIndex((i) => (i + 1) % SLOGANS.length)}
           className="wails-drag-none h-7 px-2 text-xs text-foreground/55 hover:text-foreground/80"
         >
-          {SLOGANS[sloganIndex]}
+          {t(SLOGANS[sloganIndex])}
         </Button>
       </div>
 
@@ -76,8 +78,18 @@ export function TitleBar() {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="切换主题"
-          title={theme === "dark" ? "切换到浅色" : "切换到深色"}
+          aria-label={t("切换语言")}
+          title={t("切换语言")}
+          onClick={toggleLang}
+          className="wails-drag-none"
+        >
+          <Languages />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("切换主题")}
+          title={theme === "dark" ? t("切换到浅色") : t("切换到深色")}
           onClick={toggle}
           className="wails-drag-none"
         >
@@ -87,8 +99,8 @@ export function TitleBar() {
           variant="ghost"
           size="icon-sm"
           aria-label="GitHub"
-          title="GitHub 仓库"
-          onClick={() => BrowserOpenURL(GITHUB_URL)}
+          title={t("GitHub 仓库")}
+          onClick={() => openExternalUrl(GITHUB_URL)}
           className="wails-drag-none"
         >
           <Github />
@@ -97,7 +109,7 @@ export function TitleBar() {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="最小化"
+          aria-label={t("最小化")}
           onClick={() => WindowMinimise()}
           className="wails-drag-none"
         >
@@ -106,7 +118,7 @@ export function TitleBar() {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={maximised ? "还原" : "最大化"}
+          aria-label={maximised ? t("还原") : t("最大化")}
           onClick={() => WindowToggleMaximise()}
           className="wails-drag-none"
         >
@@ -115,7 +127,7 @@ export function TitleBar() {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="关闭"
+          aria-label={t("关闭")}
           onClick={() => RequestQuit()}
           className="wails-drag-none hover:bg-destructive hover:text-destructive-foreground"
         >

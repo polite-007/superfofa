@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -20,6 +21,7 @@ export function RecordListTab({
   onContinue: (taskId: string) => Promise<void>
   onClone: (taskId: string) => Promise<void>
 }) {
+  const { t } = useI18n()
   const [status, setStatus] = useState("all")
   const visibleTasks = useMemo(() => {
     if (status === "all") return tasks
@@ -31,13 +33,13 @@ export function RecordListTab({
       <CardHeader className="shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <CardTitle>导出记录</CardTitle>
-            <CardDescription>统一管理导出任务、进度与恢复入口。</CardDescription>
+            <CardTitle>{t("导出记录")}</CardTitle>
+            <CardDescription>{t("统一管理导出任务、进度与恢复入口。")}</CardDescription>
           </div>
           <div className="flex items-center gap-2">
             <RecordFilter value={status} onChange={setStatus} />
             <Button variant="outline" size="sm" onClick={() => void onRefresh()} disabled={loading}>
-              刷新
+              {t("刷新")}
             </Button>
           </div>
         </div>

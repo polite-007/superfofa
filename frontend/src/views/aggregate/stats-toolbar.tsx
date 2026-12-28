@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import * as React from "react"
 import { RefreshCwIcon, SlidersHorizontalIcon } from "lucide-react"
 
@@ -42,8 +43,9 @@ export function StatsToolbar({
   onSizeChange,
   onRefresh,
 }: StatsToolbarProps) {
+  const { t } = useI18n()
   const [pickerOpen, setPickerOpen] = React.useState(false)
-  const fieldSummary = fields.map((field) => getStatsField(field).label).join("、") || "未选择字段"
+  const fieldSummary = fields.map((field) => t(getStatsField(field).label)).join(", ") || t("未选择字段")
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
@@ -52,21 +54,24 @@ export function StatsToolbar({
           Top <strong className="font-medium text-foreground">{size}</strong>
         </span>
         <span>
-          耗时 <strong className="font-medium text-foreground">{formatElapsed(elapsedMs)}</strong>
+          {t("耗时")} <strong className="font-medium text-foreground">{formatElapsed(elapsedMs)}</strong>
+        </span>
+        <span>
+          {t("共 {n} 条", { n: formatInteger(total) })}
         </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" onClick={() => setPickerOpen(true)} title={fieldSummary}>
           <SlidersHorizontalIcon />
-          字段 {fields.length}
+          {t("字段 {n}", { n: fields.length })}
         </Button>
         <Select
           value={String(size)}
           onValueChange={(value) => onSizeChange(Number(value) as StatsSize)}
           disabled={loading}
         >
-          <SelectTrigger className="w-28" aria-label="选择 TopN">
+          <SelectTrigger className="w-28" aria-label={t("选择 TopN")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -79,7 +84,7 @@ export function StatsToolbar({
         </Select>
         <Button type="button" variant="outline" onClick={onRefresh} disabled={loading}>
           <RefreshCwIcon className={loading ? "animate-spin" : undefined} />
-          刷新
+          {t("刷新")}
         </Button>
       </div>
 

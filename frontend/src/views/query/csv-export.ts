@@ -1,4 +1,5 @@
 import { ColumnDef, renderCell } from "./columns"
+import { t } from "@/i18n"
 
 type Row = Record<string, string>
 
@@ -14,7 +15,7 @@ function esc(v: string): string {
 // 拼装并下载当前页 CSV
 // 文件名：fofa-<query>-<page>-<ts>.csv
 export function exportCsv(columns: ColumnDef[], rows: Row[], query: string, page: number) {
-  const header = columns.map((c) => esc(c.label)).join(",")
+  const header = columns.map((c) => esc(t(c.label))).join(",")
   const body = rows
     .map((r) => columns.map((c) => esc(renderCell(c, r))).join(","))
     .join("\n")

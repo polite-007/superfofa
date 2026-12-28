@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/i18n"
 import { countryCode, countryLabel } from "@/lib/country-codes"
 import { formatInteger, formatPercent, percentWidth } from "../aggregate/stats-format"
 import type { model } from "../../../wailsjs/go/models"
@@ -52,6 +53,7 @@ export function FacetPanel({
   onRetry: () => void
 }) {
   const [collapsed, setCollapsed] = useState(false)
+  const { t } = useI18n()
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(FACET_FIELDS.map((field) => [field.key, field.defaultOpen])),
   )
@@ -72,13 +74,13 @@ export function FacetPanel({
         <Button
           variant="ghost"
           size="icon-xs"
-          title="展开聚合栏"
+          title={t("展开聚合栏")}
           onClick={() => setCollapsed(false)}
         >
           <ChevronsRight className="size-3.5" />
         </Button>
         <span className="text-[10.5px] tracking-[0.12em] text-muted-foreground [writing-mode:vertical-rl]">
-          聚合
+          {t("聚合")}
         </span>
       </aside>
     )
@@ -88,9 +90,9 @@ export function FacetPanel({
     <aside className="flex h-full w-[248px] shrink-0 flex-col overflow-hidden rounded-xl border bg-card xl:w-[272px]">
       <div className="flex shrink-0 items-start gap-2 border-b px-3 pb-2.5 pt-3">
         <div className="min-w-0">
-          <div className="text-[13px] font-semibold leading-tight">聚合分析</div>
+          <div className="text-[13px] font-semibold leading-tight">{t("聚合分析")}</div>
           <div className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-muted-foreground">
-            全量结果 · Top 10
+            {t("全量结果 · Top 10")}
             {facets.loading ? <Loader2 className="size-2.5 animate-spin" /> : null}
           </div>
         </div>
@@ -98,7 +100,7 @@ export function FacetPanel({
           variant="ghost"
           size="icon-xs"
           className="ml-auto mt-0.5"
-          title="收起聚合栏"
+          title={t("收起聚合栏")}
           onClick={() => setCollapsed(true)}
         >
           <ChevronsLeft className="size-3.5" />
@@ -111,18 +113,18 @@ export function FacetPanel({
         ) : facets.error ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
             <AlertCircle className="size-5 text-destructive" />
-            <span className="text-xs font-medium text-destructive">聚合统计加载失败</span>
+            <span className="text-xs font-medium text-destructive">{t("聚合统计加载失败")}</span>
             <span className="text-[10px] leading-relaxed text-muted-foreground">
               {facets.error}
             </span>
             <Button variant="outline" size="sm" className="mt-1 h-7 text-xs" onClick={onRetry}>
               <RotateCw className="size-3" />
-              重新加载
+              {t("重新加载")}
             </Button>
           </div>
         ) : !facets.result ? (
           <div className="flex h-full items-center justify-center text-[11px] text-muted-foreground">
-            暂无聚合数据
+            {t("暂无聚合数据")}
           </div>
         ) : (
           <div className="space-y-0.5">
@@ -131,8 +133,8 @@ export function FacetPanel({
               const total = facets.result?.total ?? 0
               const countLabel =
                 group.distinct > 0
-                  ? `${formatInteger(group.distinct)} 个`
-                  : `${group.rows.length} 项`
+                  ? t("{n} 个", { n: formatInteger(group.distinct) })
+                  : t("{n} 项", { n: group.rows.length })
               return (
                 <div key={group.key} className="border-b border-border/50 last:border-b-0">
                   <button
@@ -142,7 +144,7 @@ export function FacetPanel({
                     }
                     className="flex h-9 w-full items-center gap-1.5 rounded-md px-2 text-left hover:bg-muted"
                   >
-                    <span className="text-[13px] font-semibold">{group.label}</span>
+                    <span className="text-[13px] font-semibold">{t(group.label)}</span>
                     <span className="ml-auto text-[11.5px] text-muted-foreground">
                       {countLabel}
                     </span>
@@ -158,13 +160,13 @@ export function FacetPanel({
                     <div className="pb-1">
                       {group.rows.length === 0 ? (
                         <div className="px-2 py-2 text-[10px] text-muted-foreground">
-                          暂无数据
+                          {t("暂无数据")}
                         </div>
                       ) : (
                         group.rows.map((row) => {
                           const rawName = row.name ?? ""
                           const displayName =
-                            group.key === "country" ? countryLabel(rawName) : rawName || "（空）"
+                            group.key === "country" ? countryLabel(rawName) : rawName || t("（空）")
                           const filterValue =
                             group.key === "country" ? countryCode(rawName) : rawName
                           const condition = conditionFor(group.key, filterValue)
@@ -178,7 +180,7 @@ export function FacetPanel({
                                 <button
                                   type="button"
                                   onClick={() => onFilter(condition)}
-                                  title={`追加条件：${condition}`}
+                                  title={t("追加条件：{condition}", { condition })}
                                   className={cn(
                                     "group/row relative flex h-8 w-full items-center gap-1.5 overflow-hidden rounded px-2 text-left hover:bg-muted/60",
                                     canExpandRegions && "pr-6",
@@ -203,7 +205,7 @@ export function FacetPanel({
                                 {canExpandRegions ? (
                                   <button
                                     type="button"
-                                    title={regionOpen ? "收起地区" : "展开地区"}
+                                    title={regionOpen ? t("收起地区") : t("展开地区")}
                                     onClick={(e) => {
                                       e.stopPropagation()
                                       setOpenGroups((prev) => ({
@@ -234,11 +236,11 @@ export function FacetPanel({
                                           `${condition} && region=${quoteValue(region.name)}`,
                                         )
                                       }
-                                      title={`追加条件：${condition} && region=${quoteValue(region.name)}`}
+                                      title={t("追加条件：{condition}", { condition: `${condition} && region=${quoteValue(region.name)}` })}
                                       className="flex h-7 w-full items-center gap-2 border-l border-foreground/15 pl-2 pr-2 text-left text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground"
                                     >
                                       <span className="min-w-0 flex-1 truncate">
-                                        {region.name || "（空）"}
+                                        {region.name || t("（空）")}
                                       </span>
                                       <span className="shrink-0 tabular-nums">
                                         {formatInteger(region.count)}

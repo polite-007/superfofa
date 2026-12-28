@@ -10,8 +10,14 @@ import {
 } from "@/components/ui/tooltip"
 import { HotSearch } from "../../../wailsjs/go/app/App"
 import { model } from "../../../wailsjs/go/models"
+import { t, getLang, useI18n } from "@/i18n"
 
 function formatCount(n: number): string {
+  if (getLang() === "en") {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`
+    return String(n)
+  }
   if (n >= 1_0000_0000) return `${(n / 1_0000_0000).toFixed(1)}亿`
   if (n >= 1_0000) return `${(n / 1_0000).toFixed(1)}万`
   return String(n)
@@ -47,10 +53,16 @@ function Sparkline({ trend }: { trend: model.HotTrend[] | undefined }) {
 }
 
 function trendSummary(trend: model.HotTrend[] | undefined): string {
-  if (!trend || trend.length === 0) return "暂无趋势数据"
+  if (!trend || trend.length === 0) return t("暂无趋势数据")
   const last = trend[trend.length - 1]
   const peak = trend.reduce((acc, t) => (t.value > acc.value ? t : acc), trend[0])
-  return `近 ${trend.length} 天 · 最新 ${last.date}：${last.value} 次 · 峰值 ${peak.date}：${peak.value} 次`
+  return t("近 {n} 天 · 最新 {date}：{value} 次 · 峰值 {date2}：{value2} 次", {
+    n: trend.length,
+    date: last.date,
+    value: last.value,
+    date2: peak.date,
+    value2: peak.value,
+  })
 }
 
 // 点击热搜用 app="名称" 语法跳转，不使用返回的 fid="xxx"
@@ -63,6 +75,7 @@ export function HotSearchPanel({ onPick }: { onPick: (query: string) => void }) 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
+  const { t } = useI18n()
 
   const fetchHot = useCallback(async () => {
     setLoading(true)
@@ -88,7 +101,7 @@ export function HotSearchPanel({ onPick }: { onPick: (query: string) => void }) 
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Flame className="size-3.5" />
-          热搜
+          {t("热搜")}
         </div>
         <Button
           variant="ghost"
@@ -96,10 +109,10 @@ export function HotSearchPanel({ onPick }: { onPick: (query: string) => void }) 
           className="h-6 px-2 text-xs text-muted-foreground"
           onClick={() => void fetchHot()}
           disabled={loading}
-          title="刷新热搜"
+          title={t("刷新热搜")}
         >
           <RefreshCw className={loading ? "size-3 animate-spin" : "size-3"} />
-          刷新
+          {t("刷新")}
         </Button>
       </div>
 
@@ -113,19 +126,19 @@ export function HotSearchPanel({ onPick }: { onPick: (query: string) => void }) 
 
       {!loading && error && (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-8 text-center">
-          <p className="text-xs text-muted-foreground">热搜获取失败</p>
+          <p className="text-xs text-muted-foreground">{t("热搜获取失败")}</p>
           <p className="max-w-xs truncate text-[11px] text-muted-foreground/70">{error}</p>
           <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => void fetchHot()}>
-            重新加载
+            {t("重新加载")}
           </Button>
         </div>
       )}
 
       {!loading && !error && items.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-8 text-center">
-          <p className="text-xs text-muted-foreground">暂无热搜数据</p>
+          <p className="text-xs text-muted-foreground">{t("暂无热搜数据")}</p>
           <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => void fetchHot()}>
-            刷新
+            {t("刷新")}
           </Button>
         </div>
       )}

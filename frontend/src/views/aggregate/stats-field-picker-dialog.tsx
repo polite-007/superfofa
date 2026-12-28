@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
@@ -32,6 +33,7 @@ export function StatsFieldPickerDialog({
   selectedKeys,
   onApply,
 }: StatsFieldPickerDialogProps) {
+  const { t } = useI18n()
   const [draftKeys, setDraftKeys] = React.useState<StatsFieldKey[]>(selectedKeys)
 
   React.useEffect(() => {
@@ -72,9 +74,9 @@ export function StatsFieldPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>选择统计字段</DialogTitle>
+          <DialogTitle>{t("选择统计字段")}</DialogTitle>
           <DialogDescription>
-            最多选择 {MAX_STATS_FIELDS} 个字段，统计卡片会按勾选顺序展示。
+            {t("最多选择 {n} 个字段，统计卡片会按勾选顺序展示。", { n: MAX_STATS_FIELDS })}
           </DialogDescription>
         </DialogHeader>
 
@@ -85,7 +87,7 @@ export function StatsFieldPickerDialog({
             return (
               <section key={group} className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-medium">{group}</h3>
+                  <h3 className="text-sm font-medium">{t(group)}</h3>
                   <Badge variant="secondary" className="text-xs">
                     {fields.length}
                   </Badge>
@@ -104,10 +106,10 @@ export function StatsFieldPickerDialog({
                           checked={checked}
                           disabled={disabled}
                           onCheckedChange={(value) => toggleField(field.key, value === true)}
-                          aria-label={`选择${field.label}`}
+                          aria-label={t("选择{label}", { label: t(field.label) })}
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="block font-medium leading-none">{field.label}</span>
+                          <span className="block font-medium leading-none">{t(field.label)}</span>
                           <span className="mt-1 block truncate text-xs text-muted-foreground">{field.key}</span>
                         </span>
                       </label>
@@ -121,18 +123,18 @@ export function StatsFieldPickerDialog({
 
         <DialogFooter className="items-center sm:justify-between">
           <div className="text-xs text-muted-foreground">
-            已选择 {draftKeys.length}/{MAX_STATS_FIELDS}
-            {isAtMax && <span>，已达上限</span>}
+            {t("已选择 {n}/{max}", { n: draftKeys.length, max: MAX_STATS_FIELDS })}
+            {isAtMax && <span>{t("，已达上限")}</span>}
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="ghost" onClick={handleRestoreDefault}>
-              恢复默认
+              {t("恢复默认")}
             </Button>
             <Button type="button" variant="outline" onClick={handleCancel}>
-              取消
+              {t("取消")}
             </Button>
             <Button type="button" onClick={handleApply} disabled={draftKeys.length === 0}>
-              应用
+              {t("应用")}
             </Button>
           </div>
         </DialogFooter>

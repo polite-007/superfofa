@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Plus, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
+import { useI18n } from "@/i18n"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { model } from "../../../wailsjs/go/models"
@@ -15,6 +16,7 @@ import { DeleteConfirmDialog } from "./delete-confirm-dialog"
 export function ConfigView() {
   const { accounts, config, loading, refresh, setAccounts, setConfig } = useConfigData()
   const [addOpen, setAddOpen] = useState(false)
+  const { t } = useI18n()
   const [editTarget, setEditTarget] = useState<model.FofaAccount | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<model.FofaAccount | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -34,9 +36,9 @@ export function ConfigView() {
     setRefreshing(true)
     try {
       await refresh()
-      toast.success("已刷新")
+      toast.success(t("已刷新"))
     } catch (e) {
-      toast.error("刷新失败", { description: String(e) })
+      toast.error(t("刷新失败"), { description: String(e) })
     } finally {
       setRefreshing(false)
     }
@@ -46,17 +48,17 @@ export function ConfigView() {
     <div className="flex h-full flex-col gap-4 overflow-auto p-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">配置</h2>
-          <p className="text-sm text-muted-foreground">管理 FOFA 账号、API 地址与 key 使用模式</p>
+          <h2 className="text-lg font-semibold">{t("配置")}</h2>
+          <p className="text-sm text-muted-foreground">{t("管理 FOFA 账号、API 地址与 key 使用模式")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={handleRefreshAll} disabled={refreshing}>
             <RefreshCw className={refreshing ? "size-4 animate-spin" : "size-4"} />
-            刷新
+            {t("刷新")}
           </Button>
           <Button size="sm" onClick={() => setAddOpen(true)}>
             <Plus className="size-4" />
-            新增账号
+            {t("新增账号")}
           </Button>
         </div>
       </div>
@@ -79,15 +81,15 @@ export function ConfigView() {
 
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">账号列表</h3>
+              <h3 className="text-sm font-semibold">{t("账号列表")}</h3>
               <span className="text-xs text-muted-foreground">
-                共 {accounts.length} 个，有效 {validAccounts.length} 个
+                {t("共 {total} 个，有效 {valid} 个", { total: accounts.length, valid: validAccounts.length })}
               </span>
             </div>
 
             {accounts.length === 0 ? (
               <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-                还没有账号，点击右上角“新增账号”添加第一个 FOFA key
+                {t("还没有账号，点击右上角“新增账号”添加第一个 FOFA key")}
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">

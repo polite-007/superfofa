@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
+import { useI18n } from "@/i18n"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -25,6 +26,7 @@ export function AddAccountDialog({
   setAccounts: React.Dispatch<React.SetStateAction<model.FofaAccount[]>>
 }) {
   const [email, setEmail] = useState("")
+  const { t } = useI18n()
   const [key, setKey] = useState("")
   const [remark, setRemark] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -49,12 +51,12 @@ export function AddAccountDialog({
         remark: remark.trim(),
       } as model.AddAccountReq)
       upsertAccount(setAccounts, acc)
-      toast.success("账号已添加", { description: `${acc.email || acc.remark || "新账号"} 检测通过并已入库` })
+      toast.success(t("账号已添加"), { description: t("{name} 检测通过并已入库", { name: acc.email || acc.remark || t("新账号") }) })
       onOpenChange(false)
     } catch (e) {
       const msg = String(e).replace(/^Error:\s*/i, "")
       // 后端区分了 invalid / error 两类文案，直接展示
-      toast.error("添加失败", { description: msg })
+      toast.error(t("添加失败"), { description: msg })
     } finally {
       setSubmitting(false)
     }
@@ -64,15 +66,15 @@ export function AddAccountDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>新增 FOFA 账号</DialogTitle>
+          <DialogTitle>{t("新增 FOFA 账号")}</DialogTitle>
           <DialogDescription>
-            填写 API Key 和注释（邮箱可选），确认后将联网检测，通过后才会加入账号列表。
+            {t("填写 API Key 和注释（邮箱可选），确认后将联网检测，通过后才会加入账号列表。")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-4 py-2">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="add-email">邮箱（可选）</Label>
+            <Label htmlFor="add-email">{t("邮箱（可选）")}</Label>
             <Input
               id="add-email"
               type="email"
@@ -93,10 +95,10 @@ export function AddAccountDialog({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="add-remark">注释（可选）</Label>
+            <Label htmlFor="add-remark">{t("注释（可选）")}</Label>
             <Textarea
               id="add-remark"
-              placeholder="给这个账号加个备注，方便区分"
+              placeholder={t("给这个账号加个备注，方便区分")}
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
               rows={2}
@@ -107,10 +109,10 @@ export function AddAccountDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
-            取消
+            {t("取消")}
           </Button>
           <Button onClick={handleSubmit} disabled={!valid || submitting}>
-            {submitting ? "检测中..." : "确认并检测"}
+            {submitting ? t("检测中...") : t("确认并检测")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,6 @@
 import { COLUMN_MAP, TIER_LABEL, type Tier } from "./columns"
+import { CERTIFICATE_FIELDS } from "./card-certificate"
+import { appendPort, buildAssetUrl, splitUrlScheme, stripUrlScheme } from "@/lib/asset-url"
 
 export type CardFieldGroup = "通用" | "网站" | "协议"
 
@@ -70,7 +72,6 @@ export const DEFAULT_CARD_FIELDS = [
   "os_server",
   "product",
   "cert",
-  "jarm",
   "tls.version",
   "header",
   "banner",
@@ -96,23 +97,6 @@ function fromColumn(
   }
 }
 
-// 证书在卡片上展示为「持有者 CN · 颁发者 CN · 有效期」，底层取多个免费字段
-const CERT_FIELD: CardFieldDef = {
-  key: "cert",
-  label: "证书",
-  tier: "free",
-  group: "网站",
-  fields: ["cert.subject.cn", "cert.issuer.cn", "cert.not_before", "cert.not_after"],
-  render: (row) => {
-    const subject = row["cert.subject.cn"]?.trim()
-    const issuer = row["cert.issuer.cn"]?.trim()
-    const from = row["cert.not_before"]?.trim()
-    const to = row["cert.not_after"]?.trim()
-    const period = from && to ? `${from} ~ ${to}` : from || to || ""
-    return [subject, issuer, period].filter(Boolean).join(" · ")
-  },
-}
-
 const CARD_FIELD_LIST: CardFieldDef[] = [
   // 通用
   fromColumn("domain", "通用"),
@@ -123,7 +107,7 @@ const CARD_FIELD_LIST: CardFieldDef[] = [
   // 网站
   fromColumn("header", "网站", { block: true, blockTag: "HEADER" }),
   fromColumn("body", "网站", { block: true, blockTag: "BODY" }),
-  CERT_FIELD,
+  { ...fromColumn("cert", "网站"), fields: CERTIFICATE_FIELDS },
   fromColumn("jarm", "网站"),
   fromColumn("tls.version", "网站"),
   fromColumn("tls.ja3s", "网站"),
@@ -242,34 +226,36 @@ export function isWebAsset(row: Record<string, string>): boolean {
   return !protocol && Boolean((row.link ?? "").trim())
 }
 
-export function inferCardUrl(row: Record<string, string>): string {
-  const link = (row.link ?? "").trim()
-  if (link) return link
-  if (!isWebAsset(row)) return ""
-  const host = (row.host ?? "").trim() || (row.ip ?? "").trim()
-  if (!host) return ""
-  const scheme = (row.protocol ?? "").trim().toLowerCase() === "https" ? "https" : "http"
-  return `${scheme}://${host}`
-}
-
+/**
+ * 卡片顶部展示的地址：
+ * - 网站资产：完整可复制地址（含 scheme，省略协议默认端口），如 https://v5static.fofa.info
+ * - 协议资产：host[:port]，不带 scheme，如 1.2.3.4:22
+ */
 export function cardHostLabel(row: Record<string, string>): string {
-  // v4：顶部只保留 host（FOFA host 常是域名/IP），没有 host 再回退 ip
+  if (isWebAsset(row)) return buildAssetUrl(row)
   const host = (row.host ?? "").trim() || (row.ip ?? "").trim()
-  const port = (row.port ?? "").trim()
-  if (!host) return ""
-  if (!port) return host
-  // FOFA 的 host 本身可能已经带端口（如 103.41.136.115:9999），避免拼成 ip:port:port
-  if (host.endsWith(`:${port}`) || /:\d+$/.test(host)) return host
-  return `${host}:${port}`
+  return appendPort(stripUrlScheme(host), (row.port ?? "").trim())
 }
 
-/** 跳转 URL 直接用 host + 协议构造，不依赖 link 字段。 */
+/**
+ * 卡片标题的展示文本（复制 / 跳转仍用 cardHostLabel 的完整地址）：
+ * - https 站点显示 https://a.com，让用户一眼看出是加密站点
+ * - http 站点只显示 host，不显示 http://
+ * - 协议资产保持 host[:port]
+ */
+export function cardHostDisplay(row: Record<string, string>): string {
+  const label = cardHostLabel(row)
+  const [scheme, rest] = splitUrlScheme(label)
+  return scheme === "https://" ? label : rest
+}
+
+/**
+ * 跳转 URL：直接用 host + 协议构造，不依赖 link 字段。
+ * 统一经 buildAssetUrl 处理，兼容 FOFA host 自带 scheme（https://1.2.3.4:443）的情况。
+ */
 export function cardJumpUrl(row: Record<string, string>): string {
   if (!isWebAsset(row)) return ""
-  const hostLabel = cardHostLabel(row)
-  if (!hostLabel) return ""
-  const scheme = (row.protocol ?? "").trim().toLowerCase() === "https" ? "https" : "http"
-  return `${scheme}://${hostLabel}`
+  return buildAssetUrl(row)
 }
 
 /** v4：无 title 直接显示 "-"，不用 domain/host/ip 替代。 */
@@ -286,6 +272,7 @@ export function cardStatusTone(code: string): "ok" | "warn" | "err" | "" {
 }
 
 const CARD_SETTINGS_STORAGE_KEY = "superfofa.query.cardSettings.v4"
+const PREVIOUS_DEFAULT_FIELDS = "domain,location,asn_org,os_server,product,cert,jarm,tls.version,header,banner,lastupdatetime"
 const VIEW_MODE_STORAGE_KEY = "superfofa.query.viewMode"
 
 export type QueryViewMode = "list" | "card"
@@ -294,7 +281,12 @@ export function loadCardSettings(): CardSettings {
   try {
     const raw = localStorage.getItem(CARD_SETTINGS_STORAGE_KEY)
     if (!raw) return normalizeCardSettings(null)
-    return normalizeCardSettings(JSON.parse(raw))
+    const settings = normalizeCardSettings(JSON.parse(raw))
+    // 仅更新原样保存的旧默认配置，保留用户自选的字段及顺序。
+    if (settings.tier === DEFAULT_CARD_TIER && settings.fields.join(",") === PREVIOUS_DEFAULT_FIELDS) {
+      return normalizeCardSettings(null)
+    }
+    return settings
   } catch {
     return normalizeCardSettings(null)
   }

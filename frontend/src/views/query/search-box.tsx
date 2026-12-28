@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { HelpCircle, Search, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/i18n"
 import { SyntaxHelpDialog } from "./syntax-help-dialog"
 
 export function SearchBox({
@@ -19,6 +20,7 @@ export function SearchBox({
   autoFocus?: boolean
 }) {
   const [helpOpen, setHelpOpen] = useState(false)
+  const { t } = useI18n()
   const taRef = useRef<HTMLTextAreaElement>(null)
 
   const large = size === "lg"
@@ -70,7 +72,7 @@ export function SearchBox({
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            title="查询语法"
+            title={t("查询语法")}
             className={cn(
               "inline-flex items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
               large ? "size-8" : "size-7",
@@ -82,7 +84,7 @@ export function SearchBox({
             type="button"
             onClick={onSearch}
             disabled={searching}
-            title="搜索"
+            title={t("搜索")}
             className={cn(
               "inline-flex items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50",
               large ? "size-8" : "size-7",

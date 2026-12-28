@@ -15,17 +15,19 @@ super-fofa is built with Wails v2, React, TypeScript, and shadcn/ui. It wraps th
 ## Features
 
 - **Asset search** — multi-tab queries, field presets, query history, pagination, and direct links between hosts, ports, and exported data.
-- **Card and list views** — a single-column asset card view for analysis, with a configurable information panel and a left-side aggregation sidebar. Switch between card and list views without re-querying.
+- **Card and list views** — switch views without repeating the search. Website cards show the HTTPS prefix and omit the HTTP prefix. Copying the address includes the scheme in both cases.
+- **Certificate details** — expand **Certificate** to see the issuer, subject, serial number, and validity dates. You can copy the full certificate text when available. JARM fingerprints are hidden by default and can be enabled in **Card settings**.
 - **Aggregation sidebar** — protocol, domain, title, country/region, and port distributions for the complete result set, including country-to-region drill-down and click-to-filter.
 - **Query hot search** — browse current FOFA hot searches, inspect their details, and run them with a single click.
-- **Host profile** — IPv4 host profiles in standard and detailed modes, presented as a dashboard with key indicators and port cards.
-- **Aggregation statistics** — aggregate results by field, with configurable Top N, counts, percentages, and parallel field queries.
+- **Host profile** — IPv4 profiles open in **Details** mode with the last update time and a full-width port table. Select a row to view product fingerprints in a drawer on the right, or switch to **Standard** for a summary.
+- **Aggregation statistics** — select a field in the overview on the left to see counts and percentages on the right. The panels stack in narrow windows. You can adjust Top N and aggregate multiple fields in parallel.
 - **Batch export** — export from query syntax, IP, host, or domain inputs; select fields; pause, resume, and resume from checkpoints; write XLSX files, then open them in the default application or reveal them in Finder / Explorer from the export card.
 - **Multi-key management** — manage multiple FOFA accounts, with sequential, single-key, and multi-key random modes, custom API base URL, proxy support, and account connectivity checks.
 - **Membership-aware card fields** — choose the FOFA membership tier (Personal, Professional, Business, Enterprise); unsupported fields are locked so queries do not fail on field permissions.
 - **Automatic updates** — check for updates from within the application and follow download, verification, installation, and restart progress.
 - **Cross-platform** — macOS (Intel and Apple Silicon), Windows (x64 and ARM64), and Linux (x64 and ARM64).
 - **Local persistence** — SQLite stores accounts, configuration, export tasks, and query history locally.
+- **Interface language** — use the language button in the upper-right corner to switch between Simplified Chinese and English. The app remembers your choice.
 - **Light and dark themes** — a complete dark theme that follows the application's design tokens.
 
 ## Screenshots
@@ -63,7 +65,7 @@ Download the latest release from the [Releases](https://github.com/polite-007/su
 | Windows (ARM64) | `superfofa-windows-arm64.zip` |
 | Linux (x64) | `superfofa-linux-amd64.tar.gz` |
 | Linux (ARM64) | `superfofa-linux-arm64.tar.gz` |
-| Source snapshot | `superfofa-source-<version>.tar.gz` / `.zip` |
+| Source snapshot | `superfofa-source-2.2.tar.gz` / `superfofa-source-2.2.zip` |
 
 The full source code is available in this repository. Each release also includes a source snapshot and a `checksums.txt` file.
 

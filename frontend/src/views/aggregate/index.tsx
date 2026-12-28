@@ -1,3 +1,4 @@
+import { tBackend, useI18n } from "@/i18n"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { AlertCircle, Plus, RotateCw, X } from "lucide-react"
@@ -18,7 +19,7 @@ import {
 import { StatsResultGrid } from "./stats-result-grid"
 import { StatsToolbar } from "./stats-toolbar"
 
-export type StatsTab = { id: string; title: string }
+export type StatsTab = { id: string; seq: number } // 标题渲染时按当前语言生成
 
 type StatsRequestParams = {
   query: string
@@ -41,11 +42,10 @@ export type StatsTabState = {
 
 export const MAX_TABS = 5
 
-let seq = 0
-
-export function createTab(): StatsTab {
-  seq += 1
-  return { id: `stats-tab-${seq}-${Date.now()}`, title: `统计 ${seq}` }
+// 序号按现有标签的最大值 +1（不用模块级计数器：StrictMode 下初始化会执行两次，首个标签会变成 2）
+export function createTab(maxSeq = 0): StatsTab {
+  const seq = maxSeq + 1
+  return { id: `stats-tab-${seq}-${Date.now()}`, seq }
 }
 
 export function initialTabState(): StatsTabState {
@@ -79,7 +79,8 @@ function sameStatsParams(a: StatsRequestParams, b: StatsRequestParams | null): b
 }
 
 export function AggregateView() {
-  const [tabs, setTabs] = useState<StatsTab[]>(() => [createTab()])
+  const { t } = useI18n()
+  const [tabs, setTabs] = useState<StatsTab[]>(() => [createTab(0)])
   const [activeId, setActiveIdState] = useState(() => tabs[0]?.id ?? "")
   const [states, setStates] = useState<Record<string, StatsTabState>>(() => ({
     [tabs[0].id]: initialTabState(),
@@ -122,11 +123,11 @@ export function AggregateView() {
   const appendTab = useCallback(
     (initial?: Partial<StatsTabState>) => {
       if (tabsRef.current.length >= MAX_TABS) {
-        toast.warning(`最多同时存在 ${MAX_TABS} 个统计标签`)
+        toast.warning(t("最多同时存在 {n} 个统计标签", { n: MAX_TABS }))
         return null
       }
 
-      const tab = createTab()
+      const tab = createTab(Math.max(0, ...tabsRef.current.map((x) => x.seq ?? 0)))
       const tabState: StatsTabState = { ...initialTabState(), ...initial }
       const nextTabs = [...tabsRef.current, tab]
       const nextStates = { ...statesRef.current, [tab.id]: tabState }
@@ -178,11 +179,11 @@ export function AggregateView() {
       const next: StatsTabState = { ...cur, ...overrides }
       const query = next.query.trim()
       if (!query) {
-        toast.warning("请输入查询语句")
+        toast.warning(t("请输入查询语句"))
         return
       }
       if (next.fields.length === 0) {
-        toast.warning("请选择统计字段")
+        toast.warning(t("请选择统计字段"))
         return
       }
 
@@ -246,7 +247,7 @@ export function AggregateView() {
 
         const msg = e instanceof Error ? e.message : String(e)
         patch(tabId, { loading: false, error: msg, inflightParams: null })
-        toast.error("统计聚合失败", { description: msg })
+        toast.error(t("统计聚合失败"), { description: msg })
       }
     },
     [patch],
@@ -286,7 +287,7 @@ export function AggregateView() {
 
     const query = cur.query.trim()
     if (!query) {
-      toast.warning("请输入查询语句")
+      toast.warning(t("请输入查询语句"))
       return
     }
 
@@ -366,12 +367,12 @@ export function AggregateView() {
               value={tab.id}
               className="group relative h-7 gap-1.5 rounded-md px-2.5 pr-6"
             >
-              <span className="max-w-28 truncate">{tab.title}</span>
+              <span className="max-w-28 truncate">{t("统计 {n}", { n: tab.seq ?? tabs.indexOf(tab) + 1 })}</span>
               {tabs.length > 1 && (
                 <span
                   role="button"
                   tabIndex={0}
-                  aria-label="关闭标签"
+                  aria-label={t("关闭标签")}
                   onClick={(e) => {
                     e.stopPropagation()
                     closeTab(tab.id)
@@ -394,8 +395,8 @@ export function AggregateView() {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="新建统计"
-          title="新建统计标签"
+          aria-label={t("新建统计")}
+          title={t("新建统计标签")}
           onClick={addTab}
           className="h-7 w-7"
         >
@@ -410,7 +411,7 @@ export function AggregateView() {
           <TabsContent
             key={tab.id}
             value={tab.id}
-            className="flex min-w-0 flex-1 flex-col overflow-hidden"
+            className="@container flex min-w-0 flex-1 flex-col overflow-hidden"
           >
             {state.submitted ? (
               <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-3">
@@ -436,11 +437,11 @@ export function AggregateView() {
                   />
                 </div>
 
-                <div className="mt-3 min-h-0 flex-1 overflow-auto rounded-lg">
+                <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-auto @4xl:overflow-hidden">
                   {state.error && (
-                    <div className="mb-3 flex shrink-0 items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                    <div className="flex shrink-0 items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                       <AlertCircle className="size-4 shrink-0" />
-                      <span className="min-w-0 flex-1 break-words">{state.error}</span>
+                      <span className="min-w-0 flex-1 break-words">{tBackend(state.error)}</span>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -449,7 +450,7 @@ export function AggregateView() {
                         disabled={state.loading}
                       >
                         <RotateCw className={state.loading ? "size-3 animate-spin" : "size-3"} />
-                        重试
+                        {t("重试")}
                       </Button>
                     </div>
                   )}
@@ -461,9 +462,9 @@ export function AggregateView() {
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-6">
                 <div className="flex w-full shrink-0 flex-col items-center gap-3 pt-[min(26vh,140px)]">
                   <div className="flex w-full max-w-5xl flex-col items-center gap-3">
-                    <h2 className="text-lg font-semibold">FOFA 统计聚合</h2>
+                    <h2 className="text-lg font-semibold">{t("FOFA 统计聚合")}</h2>
                     <p className="text-sm text-muted-foreground">
-                      输入查询语句，按字段查看资产分布
+                      {t("输入查询语句，按字段查看资产分布")}
                     </p>
                     <div className="w-full max-w-2xl">
                       <SearchBox

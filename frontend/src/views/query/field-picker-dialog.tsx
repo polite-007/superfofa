@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
+import { useI18n } from "@/i18n"
 import {
   CATALOG,
   DEFAULT_PRESET_KEY,
@@ -34,6 +35,7 @@ export function FieldPickerDialog({
 }) {
   // 选中列 key 数组（保留勾选顺序，决定表格列顺序）
   const [picked, setPicked] = useState<string[]>(selectedKeys)
+  const { t } = useI18n()
 
   useEffect(() => {
     if (open) setPicked(selectedKeys)
@@ -68,15 +70,15 @@ export function FieldPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>字段选择</DialogTitle>
+          <DialogTitle>{t("字段选择")}</DialogTitle>
           <DialogDescription>
-            勾选要展示的列，多列组合由后端 FOFA Fields 并集返回。付费列需对应等级账号，越权时 FOFA 会报错。
+            {t("勾选要展示的列，多列组合由后端 FOFA Fields 并集返回。付费列需对应等级账号，越权时 FOFA 会报错。")}
           </DialogDescription>
         </DialogHeader>
 
         {/* 预设 */}
         <div className="flex flex-wrap items-center gap-2 py-1">
-          <span className="text-xs font-medium text-muted-foreground">预设：</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("预设：")}</span>
           {PRESETS.map((p) => (
             <Button
               key={p.key}
@@ -84,8 +86,8 @@ export function FieldPickerDialog({
               size="sm"
               onClick={() => applyPreset(p.key)}
             >
-              {p.label}
-              <span className="text-muted-foreground">· {p.columns.length} 列</span>
+              {t(p.label)}
+              <span className="text-muted-foreground">{t("· {n} 列", { n: p.columns.length })}</span>
             </Button>
           ))}
         </div>
@@ -95,7 +97,7 @@ export function FieldPickerDialog({
           {FIELD_GROUPS.map((g) => (
             <div key={g.title} className="flex flex-col gap-2">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {g.title}
+                {t(g.title)}
               </h4>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {g.columns.map((c) => {
@@ -106,12 +108,12 @@ export function FieldPickerDialog({
                       className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted/60"
                     >
                       <Checkbox checked={checked} onCheckedChange={() => toggle(c.key)} />
-                      <span className="flex-1 truncate">{c.label}</span>
+                      <span className="flex-1 truncate">{t(c.label)}</span>
                       <Badge
                         variant="outline"
                         className={`shrink-0 border-transparent text-[10px] ${TIER_TONE[c.tier]}`}
                       >
-                        {TIER_LABEL[c.tier]}
+                        {t(TIER_LABEL[c.tier])}
                       </Badge>
                     </label>
                   )
@@ -123,17 +125,17 @@ export function FieldPickerDialog({
 
         <DialogFooter className="gap-2">
           <span className="mr-auto text-xs text-muted-foreground">
-            已选 <span className="font-medium text-foreground">{picked.length}</span> 列
+            {t("已选 {n} 列", { n: picked.length })}
           </span>
           <Button variant="ghost" size="sm" onClick={resetDefault}>
-            恢复默认
+            {t("恢复默认")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
-            取消
+            {t("取消")}
           </Button>
           <Button size="sm" disabled={!canApply} onClick={handleApply}>
             <Check className="size-3.5" />
-            应用
+            {t("应用")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { t, useI18n } from "@/i18n"
 import { useEffect, useRef, useState } from "react"
 import {
   ArrowUpRight,
@@ -18,9 +19,9 @@ import { OpenExportFile, OpenExportInFileManager } from "../../../wailsjs/go/app
 type PendingAction = "open" | "reveal" | null
 
 function revealLabel(platform: string) {
-  if (platform === "darwin") return "在访达中显示"
-  if (platform === "windows") return "在资源管理器中显示"
-  return "打开所在文件夹"
+  if (platform === "darwin") return t("在访达中显示")
+  if (platform === "windows") return t("在资源管理器中显示")
+  return t("打开所在文件夹")
 }
 
 function splitFilePath(path: string) {
@@ -44,6 +45,7 @@ function errorMessage(error: unknown) {
 }
 
 export function ExportFileCard({ path }: { path: string }) {
+  const { t } = useI18n()
   const platform = useSystemPlatform()
   const [pending, setPending] = useState<PendingAction>(null)
   const [copied, setCopied] = useState(false)
@@ -62,8 +64,8 @@ export function ExportFileCard({ path }: { path: string }) {
           <FileClock className="size-4" />
         </span>
         <div className="min-w-0">
-          <div className="text-xs font-medium text-foreground/70">暂无导出文件</div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground">导出完成后可在此直接打开</div>
+          <div className="text-xs font-medium text-foreground/70">{t("暂无导出文件")}</div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">{t("导出完成后可在此直接打开")}</div>
         </div>
       </div>
     )
@@ -89,7 +91,7 @@ export function ExportFileCard({ path }: { path: string }) {
       if (copyTimer.current !== null) window.clearTimeout(copyTimer.current)
       copyTimer.current = window.setTimeout(() => setCopied(false), 1500)
     } catch (error) {
-      toastError("复制路径失败", error)
+      toastError(t("复制路径失败"), error)
     }
   }
 
@@ -103,8 +105,8 @@ export function ExportFileCard({ path }: { path: string }) {
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            onClick={() => void runAction("open", () => OpenExportFile(path), "打开文件失败")}
-            title={`打开 ${name}`}
+            onClick={() => void runAction("open", () => OpenExportFile(path), t(t("打开文件失败")))}
+            title={t("打开 {name}", { name })}
             className="min-w-0 truncate text-left text-[13px] font-medium leading-5 hover:underline hover:underline-offset-2"
           >
             {name}
@@ -116,7 +118,7 @@ export function ExportFileCard({ path }: { path: string }) {
         <button
           type="button"
           disabled={pending !== null}
-          onClick={() => void runAction("reveal", () => OpenExportInFileManager(path), "打开所在文件夹失败")}
+          onClick={() => void runAction("reveal", () => OpenExportInFileManager(path), t(t("打开所在文件夹失败")))}
           title={revealLabel(platform)}
           className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] leading-4 text-muted-foreground transition-colors hover:text-foreground"
         >
@@ -133,7 +135,7 @@ export function ExportFileCard({ path }: { path: string }) {
               size="icon-sm"
               aria-label={revealLabel(platform)}
               disabled={pending !== null}
-              onClick={() => void runAction("reveal", () => OpenExportInFileManager(path), "打开所在文件夹失败")}
+              onClick={() => void runAction("reveal", () => OpenExportInFileManager(path), t("打开所在文件夹失败"))}
             >
               {pending === "reveal" ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -147,20 +149,20 @@ export function ExportFileCard({ path }: { path: string }) {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="复制文件路径" onClick={() => void copyPath()}>
+            <Button variant="ghost" size="icon-sm" aria-label={t("复制文件路径")} onClick={() => void copyPath()}>
               {copied ? <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="size-3.5" />}
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="bottom">{copied ? "已复制" : "复制文件路径"}</TooltipContent>
+          <TooltipContent side="bottom">{copied ? t("已复制") : t("复制文件路径")}</TooltipContent>
         </Tooltip>
 
         <Button
           size="icon-sm"
           variant="ghost"
-          aria-label="打开文件"
-          title="打开文件"
+          aria-label={t("打开文件")}
+          title={t("打开文件")}
           disabled={pending !== null}
-          onClick={() => void runAction("open", () => OpenExportFile(path), "打开文件失败")}
+          onClick={() => void runAction("open", () => OpenExportFile(path), t("打开文件失败"))}
           className="ml-0.5 rounded-full bg-foreground/[0.06] transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {pending === "open" ? (

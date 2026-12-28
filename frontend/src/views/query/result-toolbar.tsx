@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/i18n"
 import { FieldPickerDialog } from "./field-picker-dialog"
 import { detectPresetLabel, keysToColumns, type ColumnDef } from "./columns"
 import type { QueryViewMode } from "./card-fields"
@@ -53,6 +54,7 @@ export function ResultToolbar({
   onOpenExportHistory: () => void
 }) {
   const [pickerOpen, setPickerOpen] = useState(false)
+  const { t } = useI18n()
   const presetLabel = detectPresetLabel(columns)
 
   return (
@@ -60,18 +62,10 @@ export function ResultToolbar({
       <div className="flex min-w-0 shrink-0 flex-col gap-1.5 border-b border-border px-3 py-2 md:flex-row md:items-center md:justify-between md:gap-3">
         {/* 结果信息条：小屏独占整行，大屏靠左 */}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-          <span>
-            共 <span className="font-medium text-foreground">{total}</span> 条
-          </span>
-          <span>
-            第 <span className="font-medium text-foreground">{page}</span> 页
-          </span>
-          <span>
-            本页 <span className="font-medium text-foreground">{returned}</span> 条
-          </span>
-          <span>
-            用时 <span className="font-medium text-foreground">{elapsedMs}</span> ms
-          </span>
+          <span>{t("共 {n} 条", { n: total })}</span>
+          <span>{t("第 {n} 页", { n: page })}</span>
+          <span>{t("本页 {n} 条", { n: returned })}</span>
+          <span>{t("用时 {n} ms", { n: elapsedMs })}</span>
         </div>
 
         {/* 工具按钮：小屏独占整行，大屏靠右，空间不足时内部换行 */}
@@ -89,7 +83,7 @@ export function ResultToolbar({
               )}
             >
               <List className="size-3" />
-              列表
+              {t("列表")}
             </button>
             <button
               type="button"
@@ -103,19 +97,19 @@ export function ResultToolbar({
               )}
             >
               <LayoutGrid className="size-3" />
-              卡片
+              {t("卡片")}
             </button>
           </div>
 
           {viewMode === "card" ? (
             <Button variant="outline" size="sm" onClick={onOpenCardSettings}>
               <Settings2 className="size-3.5" />
-              卡片设置
+              {t("卡片设置")}
             </Button>
           ) : (
             <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
               <Columns3 className="size-3.5" />
-              字段 · {presetLabel} · {columns.length} 列
+              {t("字段 · {preset} · {n} 列", { preset: t(presetLabel), n: columns.length })}
             </Button>
           )}
 
@@ -126,7 +120,7 @@ export function ResultToolbar({
             <SelectContent position="popper" align="end" sideOffset={4}>
               {SIZE_OPTIONS.map((s) => (
                 <SelectItem key={s} value={String(s)}>
-                  每页 {s}
+                  {t("每页 {n}", { n: s })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -139,17 +133,17 @@ export function ResultToolbar({
             disabled={loading}
           >
             <Download className="size-3.5" />
-            导出
+            {t("导出")}
           </Button>
 
           <Button variant="ghost" size="sm" onClick={onOpenExportHistory}>
-            导出记录
+            {t("导出记录")}
           </Button>
 
           <Button
             variant="outline"
             size="icon-sm"
-            title="刷新"
+            title={t("刷新")}
             onClick={onRefresh}
             disabled={loading}
           >

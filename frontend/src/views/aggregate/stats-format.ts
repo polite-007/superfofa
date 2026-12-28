@@ -1,3 +1,4 @@
+import { t } from "@/i18n"
 export function formatInteger(value: number | undefined | null): string {
   return new Intl.NumberFormat("zh-CN").format(value ?? 0)
 }
@@ -17,5 +18,5 @@ export function percentWidth(count: number, total: number): number {
 }
 
 export function displayAggName(value: string): string {
-  return value === "" ? "（空）" : value
+  return value === "" ? t("（空）") : value
 }

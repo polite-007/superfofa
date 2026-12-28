@@ -7,12 +7,13 @@ import {
   RemoveQueryHistory,
 } from "../../../wailsjs/go/app/App"
 import { model } from "../../../wailsjs/go/models"
+import { t } from "@/i18n"
 
 export type HistoryItem = model.QueryHistoryItem
 
 function reportHistoryError(action: string, error: unknown) {
   const description = error instanceof Error ? error.message : String(error)
-  toast.error(`历史记录${action}失败`, { description })
+  toast.error(t("历史记录{action}失败", { action: t(action) }), { description })
 }
 
 export function useQueryHistory() {

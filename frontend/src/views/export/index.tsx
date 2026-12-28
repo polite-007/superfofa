@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { NewExportTab } from "./new-export-tab"
@@ -6,6 +7,7 @@ import { EXPORT_PAGE_TABS } from "./constants"
 import { useExportPage } from "./use-export-page"
 
 export function ExportView() {
+  const { t } = useI18n()
   const {
     activeTab,
     setActiveTab,
@@ -30,14 +32,14 @@ export function ExportView() {
     <div className="flex h-full flex-col overflow-hidden p-4">
       <Card className="flex h-full flex-col">
         <CardHeader className="shrink-0">
-          <CardTitle>导出</CardTitle>
-          <CardDescription>创建并管理批量导出任务</CardDescription>
+          <CardTitle>{t("导出")}</CardTitle>
+          <CardDescription>{t("创建并管理批量导出任务")}</CardDescription>
         </CardHeader>
         <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col gap-4">
             <TabsList className="w-fit">
-              <TabsTrigger value={EXPORT_PAGE_TABS.create}>新建导出</TabsTrigger>
-              <TabsTrigger value={EXPORT_PAGE_TABS.records}>导出记录</TabsTrigger>
+              <TabsTrigger value={EXPORT_PAGE_TABS.create}>{t("新建导出")}</TabsTrigger>
+              <TabsTrigger value={EXPORT_PAGE_TABS.records}>{t("导出记录")}</TabsTrigger>
             </TabsList>
             <TabsContent value={EXPORT_PAGE_TABS.create} className="min-h-0 flex-1">
               <NewExportTab

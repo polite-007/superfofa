@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import { EXPORT_STATUS_OPTIONS } from "./constants"
 import {
   Select,
@@ -14,6 +15,7 @@ export function RecordFilter({
   value: string
   onChange: (value: string) => void
 }) {
+  const { t } = useI18n()
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="w-[160px]">
@@ -22,7 +24,7 @@ export function RecordFilter({
       <SelectContent position="popper" align="end" sideOffset={4}>
         {EXPORT_STATUS_OPTIONS.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            {option.label}
+            {t(option.label)}
           </SelectItem>
         ))}
       </SelectContent>

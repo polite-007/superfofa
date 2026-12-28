@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
+import { t, useI18n } from "@/i18n"
 import { COUNTRY_CODES } from "@/lib/country-codes"
 import {
   Tooltip,
@@ -196,7 +197,8 @@ function IconImageCell({ value }: { value: string }) {
   )
 }
 
-function LongTextCell({ value, mono, trigger }: LongTextCellProps) { 
+function LongTextCell({ value, mono, trigger }: LongTextCellProps) {
+  const { t } = useI18n()
   const [open, setOpen] = React.useState(false)
   const [panelStyle, setPanelStyle] = React.useState<React.CSSProperties>({})
   const closeTimer = React.useRef<number | null>(null)
@@ -234,9 +236,9 @@ function LongTextCell({ value, mono, trigger }: LongTextCellProps) {
   async function copyValue() {
     try {
       await navigator.clipboard.writeText(value)
-      toast.success("已复制字段内容")
+      toast.success(t("已复制字段内容"))
     } catch (error) {
-      toast.error("复制失败", {
+      toast.error(t("复制失败"), {
         description: error instanceof Error ? error.message : String(error),
       })
     }
@@ -281,8 +283,8 @@ function LongTextCell({ value, mono, trigger }: LongTextCellProps) {
           onMouseLeave={() => setOpen(false)}
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2">
-            <div className="text-xs font-medium text-muted-foreground">字段内容</div>
-            <Button type="button" variant="ghost" size="icon-sm" onClick={() => void copyValue()} title="复制字段内容">
+            <div className="text-xs font-medium text-muted-foreground">{t("字段内容")}</div>
+            <Button type="button" variant="ghost" size="icon-sm" onClick={() => void copyValue()} title={t("复制字段内容")}>
               <Copy className="size-3.5" />
             </Button>
           </div>
@@ -327,6 +329,7 @@ export function ResultTable({
   onIpClick?: (ip: string) => void
   getIpHint?: (ip: string) => string
 }) {
+  const { t } = useI18n()
   const skeletonRows = 8
   const totalCols = columns.length + 1 // 含 # 列
   const pinCount = Math.min(PIN_COUNT, totalCols)
@@ -387,7 +390,7 @@ export function ResultTable({
 
   function renderPortCell(port: string): React.ReactNode {
     if (!onPortClick) return port
-    const hint = getPortHint?.(port) ?? `点击追加条件：&& port!="${port}" 并重新查询`
+    const hint = getPortHint?.(port) ?? t('点击追加条件：&& port!="{port}" 并重新查询', { port })
     return (
       <Tooltip>
         <TooltipTrigger asChild>
@@ -406,7 +409,7 @@ export function ResultTable({
 
   function renderHostCell(host: string, row: Row): React.ReactNode {
     if (!onHostClick) return host
-    const hint = getHostHint?.(host, row) ?? "在默认浏览器打开"
+    const hint = getHostHint?.(host, row) ?? t("在默认浏览器打开")
     return (
       <Tooltip>
         <TooltipTrigger asChild>
@@ -425,7 +428,7 @@ export function ResultTable({
 
   function renderIpCell(ip: string): React.ReactNode {
     if (!onIpClick) return ip
-    const hint = getIpHint?.(ip) ?? "跳转主机画像查询"
+    const hint = getIpHint?.(ip) ?? t("跳转主机画像查询")
     return (
       <Tooltip>
         <TooltipTrigger asChild>
@@ -504,7 +507,7 @@ export function ResultTable({
           ) : empty ? (
             <TableRow className="hover:bg-transparent">
               <TableCell colSpan={totalCols} className="h-40 border-b border-border text-center text-sm text-muted-foreground">
-                没有匹配结果
+                {t("没有匹配结果")}
               </TableCell>
             </TableRow>
           ) : (

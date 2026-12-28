@@ -5,7 +5,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { SearchFofa, StatsFofa } from "../../../wailsjs/go/app/App"
 import { model } from "../../../wailsjs/go/models"
-import { BrowserOpenURL } from "../../../wailsjs/runtime/runtime"
+import { openExternalUrl } from "@/lib/open-url"
+import { buildAssetUrl } from "@/lib/asset-url"
+import { tBackend, useI18n } from "@/i18n"
 import { SearchBox } from "./search-box"
 import { HistoryList } from "./history-list"
 import { HotSearchPanel } from "./hot-search-panel"
@@ -48,12 +50,12 @@ import {
   type ColumnDef,
 } from "./columns"
 
-type Tab = { id: string; title: string }
+type Tab = { id: string; seq: number } // 标题渲染时按当前语言生成
 
-let seq = 0
-function createTab(): Tab {
-  seq += 1
-  return { id: `tab-${seq}-${Date.now()}`, title: `查询 ${seq}` }
+// 序号按现有标签的最大值 +1（不用模块级计数器：StrictMode 下初始化会执行两次，首个标签会变成 2）
+function createTab(maxSeq = 0): Tab {
+  const seq = maxSeq + 1
+  return { id: `tab-${seq}-${Date.now()}`, seq }
 }
 
 const MAX_TABS = 5
@@ -74,11 +76,9 @@ function appendPortCondition(query: string, port: string): string {
   return trimmedQuery ? `${trimmedQuery} && ${nextCondition}` : nextCondition
 }
 
+// 列表模式 host 单元格跳转地址：与卡片共用 buildAssetUrl，兼容 host 自带 scheme
 function inferHostUrl(host: string, row: Record<string, string>): string {
-  const trimmedHost = host.trim()
-  if (/^https?:\/\//i.test(trimmedHost)) return trimmedHost
-  const scheme = row.protocol?.trim().toLowerCase() === "https" ? "https" : "http"
-  return `${scheme}://${trimmedHost}`
+  return buildAssetUrl({ host, port: row.port, protocol: row.protocol })
 }
 
 // 每个 tab 独立的搜索状态（切换 tab 不丢失）
@@ -118,13 +118,14 @@ export function QueryView({
   onOpenStats: (query: string) => void
   onOpenExport: (tab?: "create" | "records") => void
 }) {
-  const [tabs, setTabs] = useState<Tab[]>(() => [createTab()])
+  const [tabs, setTabs] = useState<Tab[]>(() => [createTab(0)])
   const [activeId, setActiveId] = useState(() => tabs[0]?.id ?? "")
   const [states, setStates] = useState<Record<string, TabSearchState>>(() => ({
     [tabs[0].id]: initialTabState(),
   }))
 
   const { history, add, remove, clear } = useQueryHistory()
+  const { t: tr } = useI18n()
 
   const [viewMode, setViewMode] = useState<QueryViewMode>(() => loadViewMode())
   const [cardSettings, setCardSettings] = useState<CardSettings>(() => loadCardSettings())
@@ -214,10 +215,10 @@ export function QueryView({
 
   function addTab() {
     if (tabs.length >= MAX_TABS) {
-      toast.warning(`最多同时存在 ${MAX_TABS} 个查询标签`)
+      toast.warning(tr("最多同时存在 {n} 个查询标签", { n: MAX_TABS }))
       return
     }
-    const t = createTab()
+    const t = createTab(Math.max(0, ...tabs.map((x) => x.seq ?? 0)))
     setTabs((prev) => [...prev, t])
     setStates((prev) => ({ ...prev, [t.id]: initialTabState() }))
     setActiveId(t.id)
@@ -253,7 +254,7 @@ export function QueryView({
       const next = { ...cur, ...over }
       const q = next.query.trim()
       if (!q) {
-        toast.warning("请输入查询语句")
+        toast.warning(tr("请输入查询语句"))
         return
       }
 
@@ -297,16 +298,16 @@ export function QueryView({
         if (searchSeq.current[id] !== seq) return
         const msg = e instanceof Error ? e.message : String(e)
         const hint = /权限|permission|not authorized|字段/i.test(msg)
-          ? "（请检查「卡片设置」中的会员等级或取消该字段）"
+          ? tr("（请检查「卡片设置」中的会员等级或取消该字段）")
           : ""
         patch(id, { loading: false, error: msg + hint })
         if (msg.includes("没有可用的 FOFA 账号")) {
-          toast.error("没有可用的 FOFA 账号", {
-            description: "已跳转到配置页，请添加并检测账号",
+          toast.error(tr("没有可用的 FOFA 账号"), {
+            description: tr("已跳转到配置页，请添加并检测账号"),
           })
           window.dispatchEvent(new CustomEvent("superfofa:open-config"))
         } else {
-          toast.error("搜索失败", { description: msg + hint })
+          toast.error(tr("搜索失败"), { description: msg + hint })
         }
       }
     },
@@ -319,7 +320,7 @@ export function QueryView({
     if (!cur) return
     const q = cur.query.trim()
     if (!q) {
-      toast.warning("请输入查询语句")
+      toast.warning(tr("请输入查询语句"))
       return
     }
     add(q)
@@ -349,7 +350,7 @@ export function QueryView({
     if (!cur) return
     const currentQuery = cur.query.trim()
     if (currentQuery.includes(condition)) {
-      toast.info("当前语法已包含该条件")
+      toast.info(tr("当前语法已包含该条件"))
       return
     }
     const query = currentQuery ? `${currentQuery} && ${condition}` : condition
@@ -372,9 +373,9 @@ export function QueryView({
     if (st?.submitted && st.query.trim()) {
       // 卡片字段可能新增了未请求的 FOFA 字段，应用后刷新当前页
       void runSearch(activeId, undefined, { cardSettings: next })
-      toast.success("卡片设置已应用，正在刷新结果")
+      toast.success(tr("卡片设置已应用，正在刷新结果"))
     } else {
-      toast.success("卡片设置已保存")
+      toast.success(tr("卡片设置已保存"))
     }
   }
 
@@ -385,7 +386,7 @@ export function QueryView({
     if (!normalizedPort) return
 
     if (hasPortCondition(cur.query, normalizedPort)) {
-      toast.info(`当前语法已包含 port="${normalizedPort}"`)
+      toast.info(tr('当前语法已包含 port="{port}"', { port: normalizedPort }))
       return
     }
 
@@ -398,18 +399,18 @@ export function QueryView({
     const cur = states[id]
     const normalizedPort = port.trim()
     if (cur && hasPortCondition(cur.query, normalizedPort)) {
-      return `当前语法已包含 port!="${normalizedPort}"`
+      return tr('当前语法已包含 port!="{port}"', { port: normalizedPort })
     }
-    return `点击追加条件：&& port!="${normalizedPort}" 并重新查询`
+    return tr('点击追加条件：&& port!="{port}" 并重新查询', { port: normalizedPort })
   }
 
   function handleHostClick(host: string, row: Record<string, string>) {
     const url = inferHostUrl(host, row)
-    BrowserOpenURL(url)
+    if (url) openExternalUrl(url)
   }
 
   function getHostHint(host: string, row: Record<string, string>): string {
-    return `在默认浏览器打开 ${inferHostUrl(host, row)}`
+    return tr("在默认浏览器打开 {url}", { url: inferHostUrl(host, row) })
   }
 
 function handleIpClick(ip: string) {
@@ -419,7 +420,7 @@ function handleIpClick(ip: string) {
   }
 
   function getIpHint(_ip: string): string {
-    return "跳转主机画像查询"
+    return tr("跳转主机画像查询")
   }
 
   function handleOpenStats(id: string) {
@@ -427,7 +428,7 @@ function handleIpClick(ip: string) {
     if (!cur) return
     const q = cur.query.trim()
     if (!q) {
-      toast.warning("请输入查询语句")
+      toast.warning(tr("请输入查询语句"))
       return
     }
     onOpenStats(q)
@@ -438,7 +439,7 @@ function handleIpClick(ip: string) {
     if (!cur) return
     const q = cur.query.trim()
     if (!q) {
-      toast.warning("请输入查询语句")
+      toast.warning(tr("请输入查询语句"))
       return
     }
     saveExportQueryDraft(q, cur.columns, cur.result?.total ?? 0)
@@ -463,12 +464,12 @@ function handleIpClick(ip: string) {
               value={t.id}
               className="group relative h-7 gap-1.5 rounded-md px-2.5 pr-6"
             >
-              <span className="max-w-28 truncate">{t.title}</span>
+              <span className="max-w-28 truncate">{tr("查询 {n}", { n: t.seq ?? tabs.indexOf(t) + 1 })}</span>
               {tabs.length > 1 && (
                 <span
                   role="button"
                   tabIndex={0}
-                  aria-label="关闭标签"
+                  aria-label={tr("关闭标签")}
                   onClick={(e) => {
                     e.stopPropagation()
                     closeTab(t.id)
@@ -491,8 +492,8 @@ function handleIpClick(ip: string) {
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="新建查询"
-          title="新建查询标签"
+          aria-label={tr("新建查询")}
+          title={tr("新建查询标签")}
           onClick={addTab}
           className="h-7 w-7"
         >
@@ -547,7 +548,7 @@ function handleIpClick(ip: string) {
                 {st.error && (
                   <div className="mb-2 mt-2 flex shrink-0 items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                     <AlertCircle className="size-4 shrink-0" />
-                    <span className="flex-1">{st.error}</span>
+                    <span className="flex-1">{tBackend(st.error)}</span>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -556,7 +557,7 @@ function handleIpClick(ip: string) {
                       disabled={st.loading}
                     >
                       <RotateCw className={st.loading ? "size-3 animate-spin" : "size-3"} />
-                      重试
+                      {tr("重试")}
                     </Button>
                   </div>
                 )}
@@ -601,7 +602,7 @@ function handleIpClick(ip: string) {
                           settings={cardSettings}
                           loading={st.loading}
                           empty={!st.loading && !st.error && returned === 0}
-                          onOpenUrl={BrowserOpenURL}
+                          onOpenUrl={openExternalUrl}
                           onOpenHost={handleIpClick}
                         />
                       </div>
@@ -623,9 +624,9 @@ function handleIpClick(ip: string) {
                   "flex w-full shrink-0 flex-col items-center gap-3 pt-[min(26vh,140px)] transition-[max-width] duration-200",
                   searchBoxWidth(st.query.length),
                 )}>
-                  <h2 className="text-lg font-semibold">FOFA 资产搜索</h2>
+                  <h2 className="text-lg font-semibold">{tr("FOFA 资产搜索")}</h2>
                   <p className="text-sm text-muted-foreground">
-                    输入查询语句开始搜索，点击右侧问号查看语法
+                    {tr("输入查询语句开始搜索，点击右侧问号查看语法")}
                   </p>
                   <div className="w-full max-w-2xl">
                     <SearchBox
@@ -642,8 +643,8 @@ function handleIpClick(ip: string) {
                   <div className="flex w-full max-w-2xl flex-col gap-3">
                     <Tabs defaultValue="hot">
                       <TabsList className="h-8">
-                        <TabsTrigger value="history" className="px-4 text-xs">记录</TabsTrigger>
-                        <TabsTrigger value="hot" className="px-4 text-xs">热搜</TabsTrigger>
+                        <TabsTrigger value="history" className="px-4 text-xs">{tr("记录")}</TabsTrigger>
+                        <TabsTrigger value="hot" className="px-4 text-xs">{tr("热搜")}</TabsTrigger>
                       </TabsList>
                       <TabsContent value="history" className="mt-3">
                         <HistoryList

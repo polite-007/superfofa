@@ -1,3 +1,4 @@
+import { getLang } from "@/i18n"
 // 结果表格列定义：列与 FOFA 字段分离，一列可由多字段组合渲染。
 // 后端只感知 FOFA Fields 并集；列定义纯前端维护。
 
@@ -57,7 +58,8 @@ export const CATALOG: ColumnDef[] = [
     render: (r) => {
       const asn = r.asn?.trim()
       const org = r.org?.trim()
-      if (asn && org) return `${asn}（${org}）`
+      // 英文界面用半角括号，避免 “13335（Cloudflare）” 这种中英混排
+      if (asn && org) return getLang() === "en" ? `${asn} (${org})` : `${asn}（${org}）`
       return asn || org || ""
     },
   },

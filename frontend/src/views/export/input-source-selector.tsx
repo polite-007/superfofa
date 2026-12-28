@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -15,6 +16,7 @@ export function InputSourceSelector({
   draft: ExportDraftForm
   onChange: (next: Partial<ExportDraftForm>) => void
 }) {
+  const { t } = useI18n()
   const sourceValue = draft.source === "query" ? undefined : draft.source
 
   const handleSourceChange = (value: string) => {
@@ -29,19 +31,19 @@ export function InputSourceSelector({
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-2">
-        <Label>输入来源</Label>
+        <Label>{t("输入来源")}</Label>
         {draft.source === "query" ? (
           <div className="space-y-2">
             <div className="flex h-8 items-center rounded-lg border border-input bg-input/30 px-2.5 text-sm text-muted-foreground">
-              查询页（来自查询结果）
+              {t("查询页（来自查询结果）")}
             </div>
             <Select value={sourceValue} onValueChange={handleSourceChange}>
               <SelectTrigger>
-                <SelectValue placeholder="改为其它来源" />
+                <SelectValue placeholder={t("改为其它来源")} />
               </SelectTrigger>
               <SelectContent position="popper" align="start" sideOffset={4}>
-                <SelectItem value="text">粘贴文本</SelectItem>
-                <SelectItem value="file">读取文件</SelectItem>
+                <SelectItem value="text">{t("粘贴文本")}</SelectItem>
+                <SelectItem value="file">{t("读取文件")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -51,14 +53,14 @@ export function InputSourceSelector({
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper" align="start" sideOffset={4}>
-              <SelectItem value="text">粘贴文本</SelectItem>
-              <SelectItem value="file">读取文件</SelectItem>
+              <SelectItem value="text">{t("粘贴文本")}</SelectItem>
+              <SelectItem value="file">{t("读取文件")}</SelectItem>
             </SelectContent>
           </Select>
         )}
       </div>
       <div className="space-y-2">
-        <Label>输入类型</Label>
+        <Label>{t("输入类型")}</Label>
         <Select
           value={draft.inputType}
           onValueChange={(value) => onChange({ inputType: value as ExportDraftForm["inputType"] })}
@@ -68,7 +70,7 @@ export function InputSourceSelector({
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="start" sideOffset={4}>
-            <SelectItem value="syntax">语法</SelectItem>
+            <SelectItem value="syntax">{t("语法")}</SelectItem>
             <SelectItem value="ip">IP</SelectItem>
             <SelectItem value="host">Host</SelectItem>
             <SelectItem value="domain">Domain</SelectItem>
