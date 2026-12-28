@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"regexp"
@@ -16,10 +17,28 @@ func (a *App) GetAppVersion() string {
 
 // CheckUpdate 对比当前版本与公开仓库最新 release 版本。
 func (a *App) CheckUpdate() (UpdateInfo, error) {
-	return a.checkUpdate(false)
+	a.updateMu.Lock()
+	if isUpdateBusy(a.updateState.Phase) {
+		a.updateMu.Unlock()
+		return UpdateInfo{}, errUpdateBusy
+	}
+	a.updateState = UpdateState{Phase: UpdatePhaseChecking}
+	a.updateMu.Unlock()
+
+	info, err := a.fetchUpdate()
+	if err != nil || !info.HasUpdate {
+		a.setUpdateState(UpdateState{Phase: UpdatePhaseIdle}, false)
+		return info, err
+	}
+	a.setUpdateState(UpdateState{
+		Phase:            UpdatePhaseAvailable,
+		Info:             &info,
+		ManualOnlyReason: info.ManualOnlyReason,
+	}, false)
+	return info, nil
 }
 
-func (a *App) checkUpdate(auto bool) (UpdateInfo, error) {
+func (a *App) fetchUpdate() (UpdateInfo, error) {
 	current := normalizeVer(Version)
 	info := UpdateInfo{CurrentVersion: current}
 
@@ -31,9 +50,13 @@ func (a *App) checkUpdate(auto bool) (UpdateInfo, error) {
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := a.updateHTTPClient().Do(req)
 	if err != nil {
-		return info, fmt.Errorf("检查更新失败（网络）：%v", err)
+		return info, errors.New("无法连接 GitHub，请检查网络或代理后重试")
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusTooManyRequests ||
+		(resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0") {
+		return info, errors.New("GitHub 请求次数已达上限，请稍后重新检查")
+	}
 	if resp.StatusCode != http.StatusOK {
 		return info, fmt.Errorf("GitHub API 返回状态 %d", resp.StatusCode)
 	}
@@ -59,19 +82,8 @@ func (a *App) checkUpdate(auto bool) (UpdateInfo, error) {
 	}
 	info.HasUpdate = true
 
-	assetName := currentAssetName()
-	info.AssetName = assetName
-	if asset := pickAsset(rel.Assets, assetName); asset != nil {
-		info.DownloadURL = asset.BrowserDownloadURL
-	} else {
-		info.ManualOnlyReason = manualReasonNoAsset
-	}
-
-	var checksumsURL string
-	if asset := pickAsset(rel.Assets, checksumAssetName); asset != nil {
-		checksumsURL = asset.BrowserDownloadURL
-	}
-	a.applyAutoInstallPrecheck(&info, checksumsURL)
+	info.AssetName = currentAssetName()
+	a.applyAutoInstallPrecheck(&info, rel.Assets)
 	return info, nil
 }
 

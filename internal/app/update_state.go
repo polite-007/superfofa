@@ -21,6 +21,11 @@ func (a *App) GetUpdateState() UpdateState {
 
 func (a *App) setUpdateState(state UpdateState, emit bool) {
 	a.updateMu.Lock()
+	// 启动检查可能晚于用户主动检查返回，不覆盖用户正在处理的更新。
+	if state.AutoToast && a.updateState.Phase != UpdatePhaseIdle {
+		a.updateMu.Unlock()
+		return
+	}
 	a.updateState = state
 	a.updateMu.Unlock()
 	if emit && a.ctx != nil {
@@ -37,7 +42,7 @@ func (a *App) autoCheckUpdate() {
 	a.updateAutoChecked = true
 	a.updateMu.Unlock()
 
-	info, err := a.checkUpdate(true)
+	info, err := a.fetchUpdate()
 	if err != nil || !info.HasUpdate {
 		return
 	}
@@ -55,21 +60,6 @@ func (a *App) setUpdateError(message string, info *UpdateInfo) UpdateState {
 	return state
 }
 
-func (a *App) ensureAvailableInfo() (*UpdateInfo, error) {
-	state := a.GetUpdateState()
-	if state.Info != nil && state.Info.HasUpdate {
-		return state.Info, nil
-	}
-	info, err := a.CheckUpdate()
-	if err != nil {
-		return nil, err
-	}
-	if !info.HasUpdate {
-		return &info, nil
-	}
-	return &info, nil
-}
-
 func (a *App) StartUpdate() (UpdateState, error) {
 	a.updateMu.Lock()
 	if isUpdateBusy(a.updateState.Phase) {
@@ -77,13 +67,20 @@ func (a *App) StartUpdate() (UpdateState, error) {
 		a.updateMu.Unlock()
 		return state, errUpdateBusy
 	}
-	a.updateState.Phase = UpdatePhaseChecking
+	// 复用弹窗中已经通过预检的版本，避免点“立即更新”时再次请求 GitHub。
+	var info *UpdateInfo
+	if a.updateState.Phase == UpdatePhaseAvailable {
+		info = a.updateState.Info
+	}
+	a.updateState = UpdateState{Phase: UpdatePhaseChecking}
 	a.updateMu.Unlock()
-	a.setUpdateState(UpdateState{Phase: UpdatePhaseChecking}, true)
-
-	info, err := a.ensureAvailableInfo()
-	if err != nil {
-		return a.setUpdateError(StringError(err), nil), err
+	if info == nil || !info.AutoInstallAvailable {
+		a.setUpdateState(UpdateState{Phase: UpdatePhaseChecking}, true)
+		fresh, err := a.fetchUpdate()
+		if err != nil {
+			return a.setUpdateError(StringError(err), nil), err
+		}
+		info = &fresh
 	}
 	if !info.HasUpdate {
 		state := UpdateState{Phase: UpdatePhaseIdle, Info: info}
@@ -101,9 +98,9 @@ func (a *App) StartUpdate() (UpdateState, error) {
 	a.updateCancel = cancel
 	a.updateMu.Unlock()
 
-	go a.runUpdateDownload(ctx, *info)
 	state := UpdateState{Phase: UpdatePhaseDownloading, Info: info}
 	a.setUpdateState(state, true)
+	go a.runUpdateDownload(ctx, *info)
 	return state, nil
 }
 

@@ -1,7 +1,5 @@
 import { useI18n } from "@/i18n"
 import * as React from "react"
-import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
 import { BookText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -14,56 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { CHANGELOG } from "./changelog"
-
-function Markdown({ children }: { children: string }) {
-  return (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
-      components={{
-        h2: ({ children }) => (
-          <h2 className="mt-1 text-sm font-semibold text-foreground">{children}</h2>
-        ),
-        h3: ({ children }) => (
-          <h3 className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {children}
-          </h3>
-        ),
-        p: ({ children }) => (
-          <p className="text-[13px] leading-6 text-foreground/90">{children}</p>
-        ),
-        ul: ({ children }) => (
-          <ul className="my-1 space-y-1.5 pl-1">{children}</ul>
-        ),
-        li: ({ children }) => (
-          <li className="relative pl-4 text-[13px] leading-6 text-foreground/85 before:absolute before:left-0 before:top-[10px] before:h-1 before:w-1 before:rounded-full before:bg-foreground/40">
-            {children}
-          </li>
-        ),
-        strong: ({ children }) => (
-          <strong className="font-semibold text-foreground">{children}</strong>
-        ),
-        code: ({ children }) => (
-          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px] text-foreground">
-            {children}
-          </code>
-        ),
-        a: ({ children, href }) => (
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary underline underline-offset-2 hover:opacity-80"
-          >
-            {children}
-          </a>
-        ),
-        hr: () => <hr className="my-4 border-border" />,
-      }}
-    >
-      {children}
-    </ReactMarkdown>
-  )
-}
+import { Markdown } from "./markdown"
 
 export function VersionDialog() {
   const [open, setOpen] = React.useState(false)

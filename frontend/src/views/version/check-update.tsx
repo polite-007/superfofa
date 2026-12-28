@@ -22,6 +22,8 @@ import {
   StartUpdate,
 } from "../../../wailsjs/go/app/App"
 import { app } from "../../../wailsjs/go/models"
+import { Markdown } from "./markdown"
+import { selectReleaseNotes } from "./release-notes"
 
 type Phase = app.UpdateState["phase"]
 
@@ -50,7 +52,7 @@ function progressText(state: app.UpdateState) {
 }
 
 export function CheckUpdateButton() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [state, setState] = React.useState<app.UpdateState>(idleState)
   const [open, setOpen] = React.useState(false)
   const toastVersions = React.useRef(new Set<string>())
@@ -80,19 +82,20 @@ export function CheckUpdateButton() {
   }, [applyState])
 
   const handleCheck = async () => {
-    if (isBusy(state.phase)) {
+    if (isBusy(state.phase) || hasUpdateBadge(state.phase) || state.phase === "error") {
       setOpen(true)
       return
     }
-    if (["available", "ready", "error"].includes(state.phase)) {
-      setOpen(true)
-      return
-    }
-    setState(app.UpdateState.createFrom({ phase: "checking" }))
+    await runCheck()
+  }
+
+  const runCheck = async () => {
+    setState(app.UpdateState.createFrom({ phase: "checking", info: state.info }))
     try {
       const res = await CheckUpdate()
       if (!res.has_update) {
-        setState(app.UpdateState.createFrom({ phase: "idle", info: res }))
+        setState(idleState)
+        setOpen(false)
         toast.success(t("当前已是最新版本"), {
           description: t("版本 {version}", { version: res.current_version }),
         })
@@ -103,12 +106,12 @@ export function CheckUpdateButton() {
           manual_only_reason: res.manual_only_reason,
         })
         setState(next)
-        setOpen(true)
+        if (!open) setOpen(true)
       }
     } catch (e) {
       const message = String(e)
-      setState(app.UpdateState.createFrom({ phase: "error", message }))
-      toast.error(t("检查更新失败"), { description: message })
+      setState(app.UpdateState.createFrom({ phase: "error", message, info: state.info }))
+      if (!open) setOpen(true)
     }
   }
 
@@ -117,7 +120,7 @@ export function CheckUpdateButton() {
       const next = await StartUpdate()
       applyState(next)
     } catch (e) {
-      toast.error(t("启动更新失败"), { description: String(e) })
+      toast.error(t("启动更新失败"), { description: tBackend(String(e)) })
       try {
         const next = await GetUpdateState()
         applyState(next)
@@ -182,7 +185,7 @@ export function CheckUpdateButton() {
           setOpen(next)
         }}
       >
-        <DialogContent className="sm:max-w-md" showCloseButton={!preventClose}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md" showCloseButton={!preventClose}>
           <DialogHeader>
             <div className="flex items-center gap-2">
               <DialogTitle>{dialogTitle(state)}</DialogTitle>
@@ -195,16 +198,16 @@ export function CheckUpdateButton() {
             <DialogDescription>{dialogDescription(state)}</DialogDescription>
           </DialogHeader>
 
-          {state.info?.release_notes && ["available", "error"].includes(state.phase) && (
-            <div className="max-h-40 overflow-y-auto rounded-lg border border-border bg-muted/30 p-3 text-[13px] leading-6 text-foreground/80">
-              <pre className="whitespace-pre-wrap font-sans">{state.info.release_notes}</pre>
+          {state.info?.release_notes && ["available", "checking", "error"].includes(state.phase) && (
+            <div className="min-w-0 max-h-[40vh] overflow-y-auto rounded-lg border border-border bg-muted/30 p-3 text-[13px] leading-6 wrap-anywhere">
+              <Markdown>{selectReleaseNotes(state.info.release_notes, lang)}</Markdown>
             </div>
           )}
 
           {state.phase === "available" && state.info?.manual_only_reason && (
             <div className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{state.info.manual_only_reason}</span>
+              <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{tBackend(state.info.manual_only_reason)}</span>
             </div>
           )}
 
@@ -236,13 +239,16 @@ export function CheckUpdateButton() {
           )}
 
           {state.phase === "error" && state.message && (
-            <div className="flex gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="flex gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs wrap-anywhere text-destructive">
+              <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{tBackend(state.message)}</span>
             </div>
           )}
 
           <DialogFooter className="gap-2 sm:gap-2">
+            {state.phase === "checking" && (
+              <Button disabled><RefreshCw className="animate-spin" />{t("检查中...")}</Button>
+            )}
             {state.phase === "downloading" && (
               <Button variant="outline" onClick={handleCancel}>{t("取消下载")}</Button>
             )}
@@ -255,7 +261,10 @@ export function CheckUpdateButton() {
                     {t("立即更新")}
                   </Button>
                 ) : (
-                  <Button onClick={handleManualDownload}>{t("前往下载")}</Button>
+                  <>
+                    <Button variant="outline" onClick={runCheck}>{t("重新检查")}</Button>
+                    <Button onClick={handleManualDownload}>{t("前往下载")}</Button>
+                  </>
                 )}
               </>
             )}
@@ -269,7 +278,7 @@ export function CheckUpdateButton() {
               <>
                 <Button variant="outline" onClick={() => setOpen(false)}>{t("关闭")}</Button>
                 {state.info?.release_url && <Button variant="outline" onClick={handleManualDownload}>{t("前往下载")}</Button>}
-                <Button onClick={handleStartUpdate}>{t("重试")}</Button>
+                <Button onClick={state.info?.auto_install_available ? handleStartUpdate : runCheck}>{t("重试")}</Button>
               </>
             )}
           </DialogFooter>
@@ -286,14 +295,14 @@ function dialogTitle(state: app.UpdateState) {
     case "extracting": return t("正在解压更新")
     case "ready": return t("更新准备就绪")
     case "installing": return t("正在安装更新")
-    case "error": return t("更新失败")
+    case "error": return state.info?.auto_install_available ? t("更新失败") : t("检查更新失败")
     default: return state.info?.has_update ? t("发现新版本") : t("检查更新")
   }
 }
 
 function dialogDescription(state: app.UpdateState) {
   const info = state.info
-  if (!info) return state.message ? tBackend(state.message) : t("检查 super-fofa 是否有新版本。")
+  if (!info) return t("检查 super-fofa 是否有新版本。")
   if (state.phase === "ready") return t("当前 {current}，最新 {latest}", { current: info.current_version, latest: info.latest_version })
   if (state.phase === "installing") return t("应用即将关闭并重启。")
   if (state.phase === "error") return t("更新过程中出现问题，可以重试或手动下载。")

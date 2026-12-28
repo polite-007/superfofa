@@ -10,6 +10,24 @@ export type VersionEntry = {
 
 export const CHANGELOG: VersionEntry[] = [
   {
+    version: "v2.4",
+    date: "2026-12-28",
+    markdown: `
+### 自动更新修复
+
+- 修复校验文件下载失败时误报文件缺失的问题。更新器优先使用 GitHub 返回的 SHA-256，必要时读取 \`checksums.txt\`。安装包校验通过后才会解压。
+- 更新弹窗新增**重新检查**。遇到网络故障或 GitHub 请求限流时，可以查看原因并重试。点击**立即更新**会直接下载已通过预检的版本。
+- 更新日志按界面语言显示，标题、列表和加粗文字会正确排版。
+`,
+    markdownEn: `
+### Automatic update fixes
+
+- Fixed a misleading “missing checksum” message when the checksum file failed to download. The updater uses GitHub’s SHA-256 digest when available and falls back to \`checksums.txt\`. It verifies the installer before extracting it.
+- Select **Check again** to refresh the update status. The dialog now identifies connection failures and GitHub rate limits. **Update now** downloads the version you just checked without another release lookup.
+- Release notes now follow your interface language and display formatted headings, lists, and bold text.
+`,
+  },
+  {
     version: "v2.3",
     date: "2026-12-28",
     markdown: `

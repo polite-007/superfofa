@@ -5,9 +5,11 @@ import (
 	"archive/zip"
 	"compress/gzip"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,7 +30,13 @@ func (a *App) runUpdateDownload(ctx context.Context, info UpdateInfo) {
 			a.setUpdateState(state, true)
 			return
 		}
-		a.setUpdateError(fmt.Sprintf("下载更新失败：%v", err), &info)
+		// 重定向后的下载地址可能包含临时签名，不能直接在弹窗显示 url.Error。
+		var requestErr *url.Error
+		if errors.As(err, &requestErr) {
+			a.setUpdateError("无法连接安装包下载地址，请检查网络或代理后重试", &info)
+		} else {
+			a.setUpdateError(fmt.Sprintf("下载更新失败：%v", err), &info)
+		}
 		return
 	}
 

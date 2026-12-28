@@ -16,18 +16,21 @@ import (
 )
 
 const (
-	updateRepoOwner       = "polite-007"
-	updateRepoName        = "superfofa"
-	checksumAssetName     = "checksums.txt"
-	manualReasonNoAsset   = "未找到当前平台安装包，请手动下载"
-	manualReasonNoHash    = "当前版本未提供校验文件，无法自动安装，请手动下载"
-	manualReasonNoUpdater = "更新组件缺失，请手动下载新版安装"
-	manualReasonNoWrite   = "当前安装位置无写入权限，请手动下载新版安装"
+	updateRepoOwner          = "polite-007"
+	updateRepoName           = "superfofa"
+	checksumAssetName        = "checksums.txt"
+	manualReasonNoAsset      = "未找到当前平台安装包，请手动下载"
+	manualReasonNoHash       = "此版本未提供安装包的 SHA-256 校验信息，无法自动安装"
+	manualReasonHashDownload = "校验文件下载失败，请检查网络或代理后重新检查"
+	manualReasonHashEntry    = "校验文件中没有当前安装包的有效 SHA-256，无法自动安装"
+	manualReasonNoUpdater    = "更新组件缺失，请手动下载新版安装"
+	manualReasonNoWrite      = "当前安装位置无写入权限，请手动下载新版安装"
 )
 
 type releaseAsset struct {
 	Name               string `json:"name"`
 	BrowserDownloadURL string `json:"browser_download_url"`
+	Digest             string `json:"digest"`
 }
 
 func (a *App) updateHTTPClient() *http.Client {
@@ -66,6 +69,14 @@ func pickAsset(assets []releaseAsset, name string) *releaseAsset {
 	return nil
 }
 
+func validSHA256(hash string) bool {
+	if len(hash) != sha256.Size*2 {
+		return false
+	}
+	_, err := hex.DecodeString(hash)
+	return err == nil
+}
+
 func parseChecksums(text string) map[string]string {
 	out := map[string]string{}
 	s := bufio.NewScanner(strings.NewReader(text))
@@ -75,12 +86,12 @@ func parseChecksums(text string) map[string]string {
 			continue
 		}
 		parts := strings.Fields(line)
-		if len(parts) < 2 {
+		if len(parts) != 2 {
 			continue
 		}
 		hash := strings.ToLower(strings.TrimSpace(parts[0]))
 		name := strings.TrimPrefix(strings.TrimSpace(parts[len(parts)-1]), "*")
-		if len(hash) == 64 {
+		if validSHA256(hash) {
 			out[name] = hash
 		}
 	}
@@ -121,27 +132,36 @@ func (a *App) downloadText(url string) (string, error) {
 	return string(b), nil
 }
 
-func (a *App) applyAutoInstallPrecheck(info *UpdateInfo, checksumsURL string) {
-	if info.DownloadURL == "" {
+func (a *App) applyAutoInstallPrecheck(info *UpdateInfo, assets []releaseAsset) {
+	asset := pickAsset(assets, info.AssetName)
+	if asset == nil {
 		info.ManualOnlyReason = manualReasonNoAsset
 		return
 	}
-	if checksumsURL == "" {
-		info.ManualOnlyReason = manualReasonNoHash
-		return
+	info.DownloadURL = asset.BrowserDownloadURL
+	if manifest := pickAsset(assets, checksumAssetName); manifest != nil {
+		info.ChecksumURL = manifest.BrowserDownloadURL
 	}
-	text, err := a.downloadText(checksumsURL)
-	if err != nil {
-		info.ManualOnlyReason = manualReasonNoHash
-		return
+
+	// GitHub 已在同一条安装包记录中提供 SHA-256 时，无需再请求下载站点。
+	if hash, ok := strings.CutPrefix(asset.Digest, "sha256:"); ok && validSHA256(hash) {
+		info.ExpectedSHA256 = strings.ToLower(hash)
+	} else {
+		if info.ChecksumURL == "" {
+			info.ManualOnlyReason = manualReasonNoHash
+			return
+		}
+		text, err := a.downloadText(info.ChecksumURL)
+		if err != nil {
+			info.ManualOnlyReason = manualReasonHashDownload
+			return
+		}
+		info.ExpectedSHA256 = parseChecksums(text)[info.AssetName]
+		if info.ExpectedSHA256 == "" {
+			info.ManualOnlyReason = manualReasonHashEntry
+			return
+		}
 	}
-	hash := parseChecksums(text)[info.AssetName]
-	if hash == "" {
-		info.ManualOnlyReason = manualReasonNoHash
-		return
-	}
-	info.ChecksumURL = checksumsURL
-	info.ExpectedSHA256 = hash
 
 	updater, err := currentUpdaterPath()
 	if err != nil || !fileExists(updater) {
