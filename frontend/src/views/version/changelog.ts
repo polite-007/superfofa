@@ -10,6 +10,24 @@ export type VersionEntry = {
 
 export const CHANGELOG: VersionEntry[] = [
   {
+    version: "v2.3",
+    date: "2026-12-28",
+    markdown: `
+### 皮肤与立绘
+
+- 点击右上角的调色盘，在**默认、明日香、绫波丽**三款皮肤之间切换。每款皮肤都支持浅色和深色模式。
+- 明日香和绫波丽各有 **4 张全身立绘**。点击缩略图即可更换侧栏立绘，配色保持不变。应用会分别记住两位角色的选择。
+- 打开**启动时随机**，每次启动都会为该角色换一张与上次不同的立绘。手动选图即可关闭该角色的随机模式。
+`,
+    markdownEn: `
+### Skins and portraits
+
+- Click the palette in the upper-right corner to switch between **Default**, **Asuka**, and **Rei**. All three skins support light and dark modes.
+- Asuka and Rei each have **four full-length portraits**. Click a thumbnail to change the sidebar portrait while keeping the same colors. The app remembers your choice for each character.
+- Turn on **Shuffle on launch** to see a different portrait each time you start the app. Picking a portrait manually turns off shuffle for that character.
+`,
+  },
+  {
     version: "v2.2",
     date: "2026-12-28",
     markdown: `

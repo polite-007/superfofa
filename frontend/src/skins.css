@@ -1,0 +1,200 @@
+/* 缩略图使用各自的配色，选中后再由根节点应用到页面和弹窗。 */
+:root[data-skin="asuka"],
+.skin-preview[data-preview="asuka"] {
+  --background: #fffbfa;
+  --foreground: #332326;
+  --card: #fff;
+  --primary: #b1352e;
+  --primary-foreground: #fff;
+  --secondary: #f9eae7;
+  --secondary-foreground: #79332e;
+  --muted: #f8f2f0;
+  --muted-foreground: #795e5b;
+  --accent: #fbe1db;
+  --accent-foreground: #942c25;
+  --border: #eddfdb;
+  --input: #e4cfcb;
+  --ring: #db877b;
+  --sidebar: #fff5f0;
+  --sidebar-foreground: #513531;
+  --sidebar-border: #f0dad4;
+  --skin-tint: #f9d5c9;
+}
+
+:root.dark[data-skin="asuka"],
+.dark .skin-preview[data-preview="asuka"] {
+  --background: #1b171a;
+  --foreground: #f9eeeb;
+  --card: #252024;
+  --primary: #ff9685;
+  --primary-foreground: #41100e;
+  --secondary: #392a2b;
+  --secondary-foreground: #f4dad3;
+  --muted: #30282a;
+  --muted-foreground: #c6aca8;
+  --accent: #512b29;
+  --accent-foreground: #ffb7a9;
+  --border: #433436;
+  --input: #5b4446;
+  --ring: #e68979;
+  --sidebar: #221c20;
+  --sidebar-foreground: #eedad6;
+  --sidebar-border: #433135;
+  --skin-tint: #582d2c;
+}
+
+:root[data-skin="rei"],
+.skin-preview[data-preview="rei"] {
+  --background: #f8fbff;
+  --foreground: #20334e;
+  --card: #fff;
+  --primary: #3762a1;
+  --primary-foreground: #fff;
+  --secondary: #e6effb;
+  --secondary-foreground: #294d80;
+  --muted: #edf3fb;
+  --muted-foreground: #576e8c;
+  --accent: #dceafa;
+  --accent-foreground: #214b82;
+  --border: #dbe5f3;
+  --input: #ccd9ed;
+  --ring: #83a9da;
+  --sidebar: #eff5ff;
+  --sidebar-foreground: #304963;
+  --sidebar-border: #cfdef1;
+  --skin-tint: #cfdef9;
+}
+
+:root.dark[data-skin="rei"],
+.dark .skin-preview[data-preview="rei"] {
+  --background: #0e192b;
+  --foreground: #e2ecfb;
+  --card: #14233a;
+  --primary: #a7cbff;
+  --primary-foreground: #102849;
+  --secondary: #203554;
+  --secondary-foreground: #d3e3ff;
+  --muted: #1c2e49;
+  --muted-foreground: #9eb2ce;
+  --accent: #243f64;
+  --accent-foreground: #d6e9ff;
+  --border: #283c57;
+  --input: #384e6b;
+  --ring: #779fd8;
+  --sidebar: #121f35;
+  --sidebar-foreground: #c7d8ef;
+  --sidebar-border: #2b4161;
+  --skin-tint: #294676;
+}
+
+:root[data-skin] {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-ring: var(--ring);
+}
+
+[data-skin] [data-sidebar="menu-button"][data-active="true"] {
+  color: var(--sidebar-accent-foreground);
+  background: var(--sidebar-accent);
+  box-shadow: inset 3px 0 var(--primary);
+}
+
+[data-skin] [data-variant="line"] [data-slot="tabs-trigger"][data-state="active"] {
+  color: var(--primary);
+}
+
+[data-skin] [data-variant="line"] [data-slot="tabs-trigger"][data-state="active"]::after {
+  background-color: var(--primary);
+}
+
+/* 只用菜单和页脚之间的剩余空间。等比缩小整张立绘，保留头顶和脚下的间距。 */
+.sidebar-art {
+  display: none;
+}
+
+[data-skin] .sidebar-art {
+  display: block;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 19rem;
+  margin-top: auto;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+[data-skin] [data-collapsible="icon"] .sidebar-art {
+  display: none;
+}
+
+@container (height >= 7rem) {
+  .sidebar-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 22% 2% at 50% 92%, #161b322b, transparent),
+      linear-gradient(transparent, var(--skin-tint));
+  }
+
+  .sidebar-art::after {
+    content: "";
+    position: absolute;
+    inset: 6% 10% 7%;
+    background: var(--skin-art) center bottom / contain no-repeat;
+  }
+}
+
+.dark .sidebar-art::after {
+  filter: brightness(0.86) saturate(0.92);
+}
+
+.skin-preview {
+  display: block;
+  position: relative;
+  height: clamp(3.5rem, 15vh, 6rem);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--sidebar), var(--skin-tint));
+}
+
+.skin-preview:not([data-preview="default"])::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  background: var(--skin-art) center / contain no-repeat;
+}
+
+.skin-preview[data-preview="default"] {
+  --preview-surface: #fff;
+  --preview-nav: #f1f2f4;
+  --preview-line: #dadde1;
+  background: #e6e8eb;
+}
+
+.dark .skin-preview[data-preview="default"] {
+  --preview-surface: #27282b;
+  --preview-nav: #33363a;
+  --preview-line: #50545b;
+  background: #191a1c;
+}
+
+.skin-preview[data-preview="default"]::before {
+  content: "";
+  position: absolute;
+  inset: 17% 12% -6%;
+  border-radius: 5px 5px 0 0;
+  background:
+    linear-gradient(var(--preview-line) 0 0) 10% 33% / 18% 10% no-repeat,
+    linear-gradient(var(--preview-line) 0 0) 82% 33% / 62% 10% no-repeat,
+    linear-gradient(var(--preview-line) 0 0) 61% 54% / 50% 8% no-repeat,
+    linear-gradient(var(--preview-line) 0 0) 73% 74% / 57% 8% no-repeat,
+    linear-gradient(var(--preview-surface) 16%, var(--preview-line) 16% 17%, transparent 17%),
+    linear-gradient(to right, var(--preview-nav) 26%, var(--preview-surface) 26%);
+  box-shadow: 0 2px 12px #172c4a16;
+}

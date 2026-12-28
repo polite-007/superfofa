@@ -3,6 +3,7 @@ import { Minus, Maximize2, Minimize2, X, Sun, Moon, Github, Languages } from "lu
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useTheme } from "@/hooks/use-theme"
+import { SkinPicker } from "@/components/skin-picker"
 import { VersionDialog } from "@/views/version/version-dialog"
 import { CheckUpdateButton } from "@/views/version/check-update"
 import {
@@ -50,27 +51,27 @@ export function TitleBar() {
     >
       {/* 左侧：标题 + 标语 */}
       <div
-        className="flex items-center gap-2 px-2"
+        className="flex min-w-0 items-center gap-2 px-2"
         onDoubleClick={(e) => e.stopPropagation()}
       >
-        <span className="text-xs font-medium text-foreground/80">
+        <span className="truncate text-xs font-medium text-foreground/80">
           super-fofa
         </span>
-        <Separator orientation="vertical" className="h-7" />
+        <Separator orientation="vertical" className="h-7 max-sm:hidden" />
         <Button
           variant="ghost"
           size="sm"
           title={t("点击切换标语")}
           onClick={() => setSloganIndex((i) => (i + 1) % SLOGANS.length)}
-          className="wails-drag-none h-7 px-2 text-xs text-foreground/55 hover:text-foreground/80"
+          className="wails-drag-none h-7 px-2 text-xs text-foreground/55 hover:text-foreground/80 max-sm:hidden"
         >
           {t(SLOGANS[sloganIndex])}
         </Button>
       </div>
 
-      {/* 右侧：版本日志 + 主题切换 + GitHub + 窗口控制 */}
+      {/* 右侧：版本日志、语言、皮肤、明暗切换和窗口控制 */}
       <div
-        className="flex items-center gap-0.5"
+        className="flex shrink-0 items-center gap-0.5"
         onDoubleClick={(e) => e.stopPropagation()}
       >
         <CheckUpdateButton />
@@ -85,6 +86,7 @@ export function TitleBar() {
         >
           <Languages />
         </Button>
+        <SkinPicker />
         <Button
           variant="ghost"
           size="icon-sm"

@@ -90,6 +90,7 @@ export function AppSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        <div aria-hidden="true" className="sidebar-art" />
       </SidebarContent>
 
       <SidebarSeparator className="ml-1 mr-2" />

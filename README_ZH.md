@@ -19,7 +19,7 @@
 - **自动更新** — 应用内检查更新，下载 / 校验 / 安装 / 重启全流程可视化
 - **跨平台** — macOS（Intel / Apple Silicon）、Windows（x64 / ARM64）、Linux（x64 / ARM64）
 - **界面语言** — 点击右上角的语言按钮切换简体中文和英语，应用会记住上次选择
-- **明暗主题** — 手动切换，所有界面自适应
+- **皮肤与立绘** — 默认、明日香和绫波丽三款皮肤均支持浅色和深色模式。两位角色各有 4 张立绘，可分别固定或在启动时随机切换
 - **离线友好** — 本地 SQLite 持久化任务 / 账号 / 配置 / 查询历史
 
 ## 📦 下载安装
@@ -34,7 +34,7 @@
 | Windows（ARM64） | `superfofa-windows-arm64.zip` |
 | Linux（x64） | `superfofa-linux-amd64.tar.gz` |
 | Linux（ARM64） | `superfofa-linux-arm64.tar.gz` |
-| 源代码 | `superfofa-source-2.2.tar.gz` / `superfofa-source-2.2.zip` |
+| 源代码 | `superfofa-source-2.3.tar.gz` / `superfofa-source-2.3.zip` |
 
 **macOS**：解压后把 `superfofa.app` 拖到「应用程序」文件夹。首次打开若被 Gatekeeper 拦截，右键 → 打开 一次即可。
 
@@ -49,6 +49,12 @@
 卡片标题保留 HTTPS 前缀，省略 HTTP 前缀。点击标题旁的复制按钮可获得包含协议的完整网站地址。
 
 ![资产搜索](./screenshots/query.png)
+
+### 皮肤与立绘
+
+点击右上角的调色盘选择皮肤。选中明日香或绫波丽后，点击缩略图更换侧栏立绘，也可以打开「启动时随机」。应用会分别记住两位角色的设置。
+
+![皮肤选择面板与明日香立绘](./screenshots/skins.png)
 
 ### 查询热搜
 

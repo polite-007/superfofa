@@ -28,12 +28,18 @@ super-fofa is built with Wails v2, React, TypeScript, and shadcn/ui. It wraps th
 - **Cross-platform** — macOS (Intel and Apple Silicon), Windows (x64 and ARM64), and Linux (x64 and ARM64).
 - **Local persistence** — SQLite stores accounts, configuration, export tasks, and query history locally.
 - **Interface language** — use the language button in the upper-right corner to switch between Simplified Chinese and English. The app remembers your choice.
-- **Light and dark themes** — a complete dark theme that follows the application's design tokens.
+- **Skins and portraits** — Default, Asuka, and Rei support both light and dark modes. Each character has four portraits and independent shuffle settings.
 
 ## Screenshots
 
 ### Asset Search
 ![Asset search](./screenshots/query.png)
+
+### Skins and Portraits
+
+Click the palette in the upper-right corner and choose Asuka or Rei. Pick a sidebar portrait or enable **Shuffle on launch**. The app remembers your settings for each character.
+
+![Skin picker with Rei in dark mode](./screenshots/skins-en.png)
 
 ### Query Hot Searches
 ![Query hot searches](./screenshots/hot_search.png)
@@ -65,7 +71,7 @@ Download the latest release from the [Releases](https://github.com/polite-007/su
 | Windows (ARM64) | `superfofa-windows-arm64.zip` |
 | Linux (x64) | `superfofa-linux-amd64.tar.gz` |
 | Linux (ARM64) | `superfofa-linux-arm64.tar.gz` |
-| Source snapshot | `superfofa-source-2.2.tar.gz` / `superfofa-source-2.2.zip` |
+| Source snapshot | `superfofa-source-2.3.tar.gz` / `superfofa-source-2.3.zip` |
 
 The full source code is available in this repository. Each release also includes a source snapshot and a `checksums.txt` file.
 
