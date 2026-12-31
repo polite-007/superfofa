@@ -16,6 +16,10 @@ type PrecheckPreview = {
   invalidItems: number
   invalidExamples: string[]
   estimatedTotal: number
+  estimatedItems: number
+  estimateTruncated: boolean
+  totalReused: boolean
+  estimateError: string
 }
 
 export function PrecheckConfirmDialog({
@@ -52,8 +56,25 @@ export function PrecheckConfirmDialog({
           {preview.estimatedTotal > 0 && (
             <div className="rounded bg-muted/50 px-2 py-1.5 text-sm">
               {t("预计下载数量：{n} 条", { n: preview.estimatedTotal.toLocaleString() })}
-              <span className="ml-2 text-xs text-muted-foreground">{t("（来自查询页结果总数）")}</span>
+              <span className="ml-2 text-xs text-muted-foreground">
+                {preview.totalReused
+                  ? t("（来自查询页结果总数）")
+                  : preview.estimateTruncated
+                    ? t("（仅统计前 {n} 条，按当前语法与时间范围实时查询）", { n: preview.estimatedItems })
+                    : t("（按当前语法与时间范围实时查询）")}
+              </span>
             </div>
+          )}
+          {preview.estimateTruncated && (
+            <div className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-xs text-amber-700 dark:text-amber-400">
+              {t("共 {total} 条有效输入，仅预估了前 {n} 条。任务数据量可能过大，建议拆分为每 {n} 条一批分别导出。", {
+                total: preview.validItems,
+                n: preview.estimatedItems,
+              })}
+            </div>
+          )}
+          {preview.estimateError && (
+            <p className="text-xs text-destructive">{t("预计下载数量获取失败：{msg}", { msg: preview.estimateError })}</p>
           )}
           {(preview.duplicateItems > 0 || preview.invalidItems > 0) && (
             <p className="text-xs text-muted-foreground">

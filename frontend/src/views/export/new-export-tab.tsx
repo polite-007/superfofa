@@ -35,7 +35,7 @@ export function NewExportTab({
   draft: ExportDraftForm
   setDraft: Dispatch<SetStateAction<ExportDraftForm>>
   fieldCount: number
-  precheckPreview: { totalLines: number; validItems: number; duplicateItems: number; invalidItems: number; invalidExamples: string[]; estimatedTotal: number } | null
+  precheckPreview: { totalLines: number; validItems: number; duplicateItems: number; invalidItems: number; invalidExamples: string[]; estimatedTotal: number; estimatedItems: number; estimateTruncated: boolean; totalReused: boolean; estimateError: string } | null
   precheckDialogOpen: boolean
   setPrecheckDialogOpen: (open: boolean) => void
   submitting: boolean

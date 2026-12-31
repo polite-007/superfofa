@@ -252,6 +252,7 @@ export namespace model {
 	    task_name: string;
 	    fields: ExportField[];
 	    time_range: ExportTimeRange;
+	    known_total: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new ExportPrecheckReq(source);
@@ -266,6 +267,7 @@ export namespace model {
 	        this.task_name = source["task_name"];
 	        this.fields = this.convertValues(source["fields"], ExportField);
 	        this.time_range = this.convertValues(source["time_range"], ExportTimeRange);
+	        this.known_total = source["known_total"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -296,6 +298,11 @@ export namespace model {
 	    invalid_items: number;
 	    invalid_examples: string[];
 	    normalized_items: string[];
+	    estimated_total: number;
+	    estimated_items: number;
+	    estimate_truncated: boolean;
+	    total_reused: boolean;
+	    estimate_error: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ExportPrecheckResult(source);
@@ -312,6 +319,11 @@ export namespace model {
 	        this.invalid_items = source["invalid_items"];
 	        this.invalid_examples = source["invalid_examples"];
 	        this.normalized_items = source["normalized_items"];
+	        this.estimated_total = source["estimated_total"];
+	        this.estimated_items = source["estimated_items"];
+	        this.estimate_truncated = source["estimate_truncated"];
+	        this.total_reused = source["total_reused"];
+	        this.estimate_error = source["estimate_error"];
 	    }
 	}
 	export class ExportTaskItem {

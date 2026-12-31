@@ -214,6 +214,8 @@ type ExportPrecheckReq struct {
 	TaskName       string          `json:"task_name"`
 	Fields         []ExportField   `json:"fields"`
 	TimeRange      ExportTimeRange `json:"time_range"`
+	// KnownTotal 查询页带过来的结果总数；时间范围未生效时直接复用，避免重复请求
+	KnownTotal int `json:"known_total"`
 }
 
 // ExportPrecheckResult 预检结果
@@ -227,6 +229,12 @@ type ExportPrecheckResult struct {
 	InvalidItems    int      `json:"invalid_items"`
 	InvalidExamples []string `json:"invalid_examples"`
 	NormalizedItems []string `json:"normalized_items"`
+	// EstimatedTotal 按拼接时间范围后的语法实时查询得到的预计下载数量（仅统计前 EstimatedItems 条）
+	EstimatedTotal    int    `json:"estimated_total"`
+	EstimatedItems    int    `json:"estimated_items"`
+	EstimateTruncated bool   `json:"estimate_truncated"`
+	TotalReused       bool   `json:"total_reused"`
+	EstimateError     string `json:"estimate_error"`
 }
 
 // CreateExportTaskReq 根据预检结果创建任务

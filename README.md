@@ -71,7 +71,7 @@ Download the latest release from the [Releases](https://github.com/polite-007/su
 | Windows (ARM64) | `superfofa-windows-arm64.zip` |
 | Linux (x64) | `superfofa-linux-amd64.tar.gz` |
 | Linux (ARM64) | `superfofa-linux-arm64.tar.gz` |
-| Source snapshot | `superfofa-source-2.4.tar.gz` / `superfofa-source-2.4.zip` |
+| Source snapshot | `superfofa-source-2.5.tar.gz` / `superfofa-source-2.5.zip` |
 
 The full source code is available in this repository. Each release also includes a source snapshot and a `checksums.txt` file.
 

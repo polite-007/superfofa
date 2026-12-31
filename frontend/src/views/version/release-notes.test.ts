@@ -8,7 +8,7 @@ function releaseNotes(version: string) {
 }
 
 describe("selectReleaseNotes", () => {
-  for (const version of ["2.2", "2.3", "2.4"]) {
+  for (const version of ["2.2", "2.3", "2.4", "2.5"]) {
     test(`v${version} 按语言保留完整 Markdown，去掉重复的版本标题`, () => {
       const notes = releaseNotes(version).replace(/\r\n/g, "\n").trim()
       const zh = selectReleaseNotes(notes, "zh")

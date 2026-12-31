@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	defaultExportPageSize = 2000
-	bodyExportPageSize    = 500
+	defaultExportPageSize = 1000
+	bodyExportPageSize    = 300
 )
 
 func (a *App) runExportTask(taskID string) {

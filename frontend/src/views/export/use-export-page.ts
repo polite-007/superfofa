@@ -18,6 +18,10 @@ type ExportPrecheckPreview = {
   invalidExamples: string[]
   normalizedItems: string[]
   estimatedTotal: number
+  estimatedItems: number
+  estimateTruncated: boolean
+  totalReused: boolean
+  estimateError: string
 }
 
 function defaultColumns(): ColumnDef[] {
@@ -77,7 +81,7 @@ export function useExportPage() {
     fieldColumnKeys: initialFieldColumnKeys,
     normalizedItems: [],
     timeRange: { preset: "", start: "", end: "" },
-    estimatedTotal: 0,
+    queryTotal: 0,
   })
 
   const refreshTasks = useCallback(async () => {
@@ -119,7 +123,7 @@ export function useExportPage() {
         fieldColumnKeys: columns.map((column) => column.key),
         normalizedItems: [],
         timeRange: { preset: "", start: "", end: "" },
-        estimatedTotal: draftFromQuery.total ?? 0,
+        queryTotal: draftFromQuery.total ?? 0,
       })
       setActiveTab(EXPORT_PAGE_TABS.create)
     }
@@ -151,6 +155,7 @@ export function useExportPage() {
       task_name: draft.taskName,
       fields: draft.fields,
       time_range: draft.timeRange,
+      known_total: draft.source === "query" ? draft.queryTotal : 0,
     }))
 
     return {
@@ -160,7 +165,11 @@ export function useExportPage() {
       invalidItems: result.invalid_items,
       invalidExamples: result.invalid_examples ?? [],
       normalizedItems: result.normalized_items ?? [],
-      estimatedTotal: draft.estimatedTotal,
+      estimatedTotal: result.estimated_total ?? 0,
+      estimatedItems: result.estimated_items ?? 0,
+      estimateTruncated: result.estimate_truncated ?? false,
+      totalReused: result.total_reused ?? false,
+      estimateError: result.estimate_error ?? "",
     }
   }, [draft])
 
@@ -248,7 +257,7 @@ export function useExportPage() {
       fieldColumnKeys: fallbackColumns.map((column) => column.key),
       normalizedItems: cloned.normalized_items,
       timeRange: cloned.time_range,
-      estimatedTotal: 0,
+      queryTotal: 0,
     })
     setPrecheckPreview(null)
     setPrecheckDialogOpen(false)

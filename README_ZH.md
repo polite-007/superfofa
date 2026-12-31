@@ -34,7 +34,7 @@
 | Windows（ARM64） | `superfofa-windows-arm64.zip` |
 | Linux（x64） | `superfofa-linux-amd64.tar.gz` |
 | Linux（ARM64） | `superfofa-linux-arm64.tar.gz` |
-| 源代码 | `superfofa-source-2.4.tar.gz` / `superfofa-source-2.4.zip` |
+| 源代码 | `superfofa-source-2.5.tar.gz` / `superfofa-source-2.5.zip` |
 
 **macOS**：解压后把 `superfofa.app` 拖到「应用程序」文件夹。首次打开若被 Gatekeeper 拦截，右键 → 打开 一次即可。
 

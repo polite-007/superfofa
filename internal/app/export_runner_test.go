@@ -219,23 +219,23 @@ func TestRunExportTaskLogsLifecycle(t *testing.T) {
 	}
 }
 
-func TestExportPageSizeForFieldsDefaultsTo2000(t *testing.T) {
+func TestExportPageSizeForFieldsDefaultsTo1000(t *testing.T) {
 	fields := []model.ExportField{
 		{Key: "ip", Label: "IP", FofaField: "ip"},
 		{Key: "host", Label: "主机", FofaField: "host"},
 	}
-	if got := exportPageSizeForFields(fields); got != 2000 {
-		t.Fatalf("exportPageSizeForFields() = %d, want 2000", got)
+	if got := exportPageSizeForFields(fields); got != 1000 {
+		t.Fatalf("exportPageSizeForFields() = %d, want 1000", got)
 	}
 }
 
-func TestExportPageSizeForFieldsUses500WhenBodySelected(t *testing.T) {
+func TestExportPageSizeForFieldsUses300WhenBodySelected(t *testing.T) {
 	fields := []model.ExportField{
 		{Key: "ip", Label: "IP", FofaField: "ip"},
 		{Key: "body", Label: "正文", FofaField: "body"},
 	}
-	if got := exportPageSizeForFields(fields); got != 500 {
-		t.Fatalf("exportPageSizeForFields() = %d, want 500", got)
+	if got := exportPageSizeForFields(fields); got != 300 {
+		t.Fatalf("exportPageSizeForFields() = %d, want 300", got)
 	}
 }
 

@@ -26,6 +26,7 @@ type App struct {
 	exportRunMu       sync.Mutex
 	runningExportTask map[string]context.CancelFunc
 	exportSearchPage  func(task model.ExportTask, item model.ExportTaskItem, page int) (exportSearchPageResult, error)
+	exportQueryCount  func(ctx context.Context, query string) (int, error)
 	dbPath            string
 	exportDataDir     string
 	exportTaskDir     string

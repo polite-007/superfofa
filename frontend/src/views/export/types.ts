@@ -63,6 +63,6 @@ export type ExportDraftForm = {
   fieldColumnKeys: string[]
   normalizedItems: string[]
   timeRange: ExportTimeRange
-  // 仅来源为 query 时有效：查询页带过来的结果总数，用于预检展示
-  estimatedTotal: number
+  // 仅来源为 query 时有效：查询页带过来的结果总数，时间范围未变动时直接复用
+  queryTotal: number
 }

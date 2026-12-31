@@ -25,6 +25,7 @@ export function InputSourceSelector({
       source,
       sourceFileName: "",
       text: source === "file" ? "" : draft.text,
+      queryTotal: 0,
     })
   }
 
